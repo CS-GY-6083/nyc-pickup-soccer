@@ -125,7 +125,8 @@ WHERE x.user_id = $3
 
 // With the default report range, the chart shows the current month and
 // five preceding calendar months. For a custom range it shows every month
-// in that range. Empty months are retained for an honest chart/table.
+// in that range, counting only games inside the chosen dates, so the rows
+// add up to the totals. Empty months are retained for an honest chart/table.
 export const PLAYER_ACTIVITY_MONTHS_SQL = `
 WITH bounds AS (
     SELECT CASE WHEN $4::boolean
@@ -151,6 +152,8 @@ WITH bounds AS (
       AND (g.status = 'completed' OR r.end_time <= nyc_now())
       AND r.start_time >= b.first_month
       AND r.start_time < b.last_month + INTERVAL '1 month'
+      AND r.start_time >= $1::date
+      AND r.start_time < $2::date + INTERVAL '1 day'
     GROUP BY date_trunc('month', r.start_time)
 )
 SELECT to_char(m.month, 'YYYY-MM') AS month,

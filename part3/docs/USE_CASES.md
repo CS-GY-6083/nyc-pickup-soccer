@@ -384,8 +384,10 @@ WHERE x.user_id = $3
 
 For the default report, `generate_series` creates the current calendar month
 and five preceding months. For a custom report it creates every month in the
-chosen range. A left join keeps zero-activity months in both the chart and the
-accessible table; each row contains `games_played` and `hours_played`.
+chosen range, and counts only games inside the chosen dates, so a range that
+starts or ends mid-month still adds up to its totals. A left join keeps
+zero-activity months in both the chart and the accessible table; each row
+contains `games_played` and `hours_played`.
 
 ## Organizer (Jason)
 
@@ -779,8 +781,10 @@ the whole of the last day is included.
 
 It also always returns the last-month and last-year field-usage totals together,
 which is the free-soccer equivalent of the airline spec's revenue comparison.
-Those rolling periods are based on `nyc_now()` and do not change when the user
-selects a custom detail range.
+Both periods are whole days ending today (from `(nyc_now() - INTERVAL '1 month')::date`
+or `'1 year'`, through the end of today), the same bounds as the default report,
+so the past-year figure always matches the default summary. They do not change
+when the user selects a custom detail range.
 
 **Field usage hours (summary).** Sum the duration of approved, non-cancelled
 game bookings in the range, plus booking counts by status, in one pass with
