@@ -101,7 +101,7 @@ Each member owns full vertical slices (SQL, API route and React page), so everyo
 ## Final hand-in checklist
 - [ ] Work plan: this file. The spec asks teams to submit one "indicating who will do what".
 - [ ] Source code (client + server + db scripts + tests)
-- [ ] Database backup "including table structures and inserted data": `pg_dump --no-owner --exclude-table-data=session nyc_fields > part3/backup/nyc_fields.sql` Script ready: `db/backup.sh` (tested: restores with identical row counts). Run it on the live database on Dec 7.
+- [x] Database backup "including table structures and inserted data": `part3/backup/nyc_fields-2026-12-03.sql`, taken from the live database with `db/backup.sh` (PostgreSQL 18's `pg_dump`). Restored into an empty PostgreSQL 17 database: identical row counts, 47 constraints, the `GameState` view and the rating trigger. Re-run `db/backup.sh` before the hand-in if the live data changes.
 - [x] `docs/FILES.md`: every file and what it does (updated after U5/U6 on Nov 25)
 - [x] `docs/USE_CASES.md`: every use case and the queries it runs, with a short explanation
 - [x] A table mapping each spec (airline) use case to our feature. The professor's demo test cases are written for airlines, and we are "responsible for translating" them. Done: `docs/SPEC_MAPPING.md`.
