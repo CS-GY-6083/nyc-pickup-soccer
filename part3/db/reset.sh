@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Rebuild the Part 3 database from scratch: tables and the GameState view
 # (schema.sql), database roles and privileges (roles.sql), sample data
-# (seed.sql), then the real NYC soccer fields from NYC Open Data
-# (open_data_fields.sql). Creates the local database first if it is missing.
+# (seed.sql), the real NYC soccer fields from NYC Open Data
+# (open_data_fields.sql), then a year of demo activity on top of the seed
+# (demo_data.sql). Creates the local database first if it is missing.
 # Run it as the database owner (locally: your own user; on Neon: the
 # owner's unpooled URL), never as the app's login role.
 #
@@ -13,6 +14,8 @@
 #                                 # Vercel site uses; use its unpooled URL)
 #   SHIFT_DATES=0 ./reset.sh      # keep the dates exactly as written in seed.sql
 #   OPEN_DATA_FIELDS=0 ./reset.sh # only the 12 hand-entered fields (the tests do this)
+#   DEMO_DATA=0 ./reset.sh        # only seed.sql's users and games, without the
+#                                 # year of demo games, sign-ups and ratings
 #
 # The sample dates are moved forward to today (shift_dates.sql), so
 # upcoming games stay upcoming. Re-run this before screenshots or a demo.
@@ -47,7 +50,10 @@ psql -v ON_ERROR_STOP=1 -q -d "$TARGET" -f seed.sql >/dev/null
 if [ "${OPEN_DATA_FIELDS:-1}" != "0" ]; then
     psql -v ON_ERROR_STOP=1 -q -d "$TARGET" -f open_data_fields.sql >/dev/null
 fi
+if [ "${DEMO_DATA:-1}" != "0" ]; then
+    psql -v ON_ERROR_STOP=1 -q -d "$TARGET" -f demo_data.sql >/dev/null
+fi
 if [ "${SHIFT_DATES:-1}" != "0" ]; then
     psql -v ON_ERROR_STOP=1 -q -tA -d "$TARGET" -f shift_dates.sql
 fi
-echo "Rebuilt $LABEL: schema.sql + roles.sql + seed.sql$([ "${OPEN_DATA_FIELDS:-1}" != "0" ] && echo ' + open_data_fields.sql')"
+echo "Rebuilt $LABEL: schema.sql + roles.sql + seed.sql$([ "${OPEN_DATA_FIELDS:-1}" != "0" ] && echo ' + open_data_fields.sql')$([ "${DEMO_DATA:-1}" != "0" ] && echo ' + demo_data.sql')"
