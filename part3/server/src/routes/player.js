@@ -3,8 +3,10 @@
 // requireRole('player', 'organizer'), so req.user is always set here.
 // Owner: Devansh
 //
-// Planned endpoints (see part3/docs/WORK_PLAN.md):
+// Endpoints:
 //   GET    /api/player/games              1. My games: upcoming by default; ?when=past, ?from=&to=, ?borough=, ?fieldId=
+//                                            Upcoming keeps games I left or that were called off (shown as such);
+//                                            past lists only games I was still in.
 //   GET    /api/player/search             2. Search upcoming games: reuse gameSearchFilters() from lib/games.js,
 //                                            and add whether req.user already joined each game
 //   POST   /api/player/games/:id/join     3. Join (spec: purchase ticket). In withTransaction():
@@ -17,6 +19,8 @@
 //                                            The FOR UPDATE must be its own statement BEFORE the INSERT (not a CTE in
 //                                            the same statement); that is what makes two people joining the last
 //                                            spot at once safe. Only list a game as joinable if it matches UPCOMING.
+//                                            Before that: one join at a time per player (advisory lock), and no
+//                                            joining a game that overlaps another one I'm in (409).
 //   POST   /api/player/games/:id/leave    4. Leave (spec: cancel trip): only if kickoff is more than 24 hours away;
 //                                            UPDATE GameRegistration SET registration_status = 'cancelled'
 //   GET    /api/player/ratings            5. Finished games this player may rate, plus existing ratings
@@ -28,9 +32,9 @@
 import { Router } from 'express';
 import { query, withTransaction } from '../db.js';
 import { HttpError } from '../lib/errors.js';
-import { Where, UPCOMING, gameListSql, gameSearchFilters } from '../lib/games.js';
+import { Where, gameListSql, gameSearchFilters } from '../lib/games.js';
 import {
-  JOIN_GAME_SQL, JOIN_STATUS_SQL, LEAVE_GAME_SQL, LOCK_GAME_FOR_JOIN_SQL,
+  JOIN_CLASH_SQL, JOIN_GAME_SQL, JOIN_STATUS_SQL, LEAVE_GAME_SQL, LOCK_GAME_FOR_JOIN_SQL, LOCK_PLAYER_SQL,
   PLAYER_ACTIVITY_MONTHS_SQL, PLAYER_ACTIVITY_SUMMARY_SQL, PLAYER_GAME_STATUS_SQL,
   PLAYER_RATINGS_SQL, RATE_GAME_SQL,
 } from '../lib/player.js';
@@ -53,10 +57,14 @@ router.get('/games', async (req, res) => {
   const fieldId = optionalId(req.query.fieldId, 'Field');
   checkDateOrder(from, to);
 
+  // Upcoming: every game still ahead that I signed up for, including ones
+  // I left ("You left") or that were called off ("Called off"), so nothing
+  // silently disappears. Past: only games I was still in when they started.
+  const stillIn = when === 'past' ? " AND mine.registration_status = 'registered'" : '';
   const where = new Where()
     .add(`EXISTS (SELECT 1 FROM GameRegistration mine
-                 WHERE mine.game_id = g.game_id AND mine.user_id = ?)`, req.user.id)
-    .raw(when === 'upcoming' ? UPCOMING : 'r.start_time <= nyc_now()');
+                 WHERE mine.game_id = g.game_id AND mine.user_id = ?${stillIn})`, req.user.id)
+    .raw(when === 'upcoming' ? 'r.start_time > nyc_now()' : 'r.start_time <= nyc_now()');
   if (from) where.add('r.start_time >= ?::date', from);
   if (to) where.add("r.start_time < ?::date + INTERVAL '1 day'", to);
   if (borough) where.add('f.borough = ?', borough);
@@ -97,8 +105,14 @@ router.post('/games/:id/join', async (req, res) => {
   const registration = await withTransaction(async (client) => {
     // This must remain a separate statement before JOIN_GAME_SQL. It makes
     // simultaneous attempts for the last spot run one after the other.
+    await client.query(LOCK_PLAYER_SQL, [req.user.id]);
     const locked = await client.query(LOCK_GAME_FOR_JOIN_SQL, [gameId]);
     if (locked.rows.length === 0) throw new HttpError(404, 'That game does not exist.');
+
+    const clash = await client.query(JOIN_CLASH_SQL, [gameId, req.user.id]);
+    if (clash.rows.length) {
+      throw new HttpError(409, `You're already playing game #${clash.rows[0].game_id} at that time.`);
+    }
 
     const joined = await client.query(JOIN_GAME_SQL, [gameId, req.user.id]);
     if (joined.rows.length) return joined.rows[0];

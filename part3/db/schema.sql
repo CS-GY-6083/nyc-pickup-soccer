@@ -267,9 +267,16 @@ CREATE INDEX idx_field_borough_surface   ON Field (borough, surface_type);
 CREATE INDEX idx_reservation_field_time  ON Reservation (field_id, start_time);
 CREATE INDEX idx_reservation_user        ON Reservation (user_id);
 CREATE INDEX idx_reservation_status_time ON Reservation (status, start_time);
-CREATE INDEX idx_closure_field           ON FieldClosure (field_id);
+-- Reports, All games and the date filters ask for a date range (or sort
+-- by date) without a status, which the (status, start_time) index can't serve.
+CREATE INDEX idx_reservation_time        ON Reservation (start_time);
+-- Closures that haven't ended yet, per field (field page, booking checks).
+CREATE INDEX idx_closure_field_end       ON FieldClosure (field_id, end_time);
 CREATE INDEX idx_game_organizer          ON PickupGame (organizer_id);
 CREATE INDEX idx_registration_user       ON GameRegistration (user_id);
+-- Counting a game's active sign-ups (spots left, joining the last spot).
+CREATE INDEX idx_registration_active     ON GameRegistration (game_id)
+    WHERE registration_status = 'registered';
 
 
 -- =====================================================================

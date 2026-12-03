@@ -259,14 +259,15 @@ game-list query adds `my_registration` and `leave_closed` for the UI:
 ```sql
 WHERE EXISTS (SELECT 1 FROM GameRegistration mine
               WHERE mine.game_id = g.game_id AND mine.user_id = $1)
-  AND g.status = 'scheduled'
-  AND r.status IN ('approved', 'pending')
   AND r.start_time > nyc_now();                 -- upcoming (default)
 ```
 
-Past games use `r.start_time <= nyc_now()` and sort newest first. Upcoming games
-sort soonest first. A cancelled registration is retained, so the page can show
-that the player left instead of erasing the history.
+Upcoming games sort soonest first and include every game still ahead that the
+player signed up for: one they left shows **You left**, and one the organizer
+called off (or whose booking was rejected) shows **Called off**, so nothing
+silently disappears from the list. Past games use `r.start_time <= nyc_now()`,
+sort newest first, and add `AND mine.registration_status = 'registered'`: only
+games the player was still in when they started.
 
 ### U2. Search: `GET /api/player/search`
 
@@ -307,6 +308,31 @@ WHERE GameRegistration.registration_status = 'cancelled';
 The conflict update reuses the existing row when a player re-joins after
 leaving. A zero-row result is diagnosed as already joined, full, started,
 ended, or called off and returned as a readable 409.
+
+Before the insert, the same transaction makes two more checks:
+
+- **One join at a time per player.** `SELECT pg_advisory_xact_lock(1, $1)`
+  with the player's id: a transaction-level lock, released at commit, so the
+  same player joining two games at once is handled one after the other.
+- **No two games at once.** A player can't be on two fields at the same time,
+  so joining a game that overlaps another upcoming game they're in returns
+  409 **You're already playing game #N at that time** (`&&` is "overlaps" for
+  ranges; a game ending at 20:00 and one starting at 20:00 don't overlap):
+
+```sql
+SELECT other.game_id
+FROM PickupGame g
+JOIN Reservation r ON r.reservation_id = g.reservation_id
+JOIN GameRegistration x
+  ON x.user_id = $2 AND x.registration_status = 'registered' AND x.game_id <> g.game_id
+JOIN PickupGame other ON other.game_id = x.game_id AND other.status = 'scheduled'
+JOIN Reservation ro
+  ON ro.reservation_id = other.reservation_id AND ro.status IN ('approved', 'pending')
+WHERE g.game_id = $1
+  AND tsrange(ro.start_time, ro.end_time) && tsrange(r.start_time, r.end_time)
+ORDER BY ro.start_time
+LIMIT 1;
+```
 
 ### U4. Leave: `POST /api/player/games/:id/leave`
 
@@ -499,7 +525,8 @@ was kept. A fresh `db/reset.sh` has them already.
 
 ### O4. Ratings: `GET /api/organizer/ratings`
 
-A grouped query keeps every hosted game, computes `AVG(GameRating.rating)` and
+A grouped query keeps every hosted game that was played (see "Played" under
+O5; a game still ahead can't have ratings yet), computes `AVG(GameRating.rating)` and
 uses filtered `json_agg` to return each player's stars and optional comment.
 Games with no ratings have a count of zero and an empty JSON array. The only
 parameter is the organizer's own id (`$1 = req.user.id`).
@@ -524,6 +551,8 @@ JOIN Field f ON f.field_id = r.field_id
 LEFT JOIN GameRating gr ON gr.game_id = g.game_id
 LEFT JOIN Users u ON u.user_id = gr.user_id
 WHERE g.organizer_id = $1
+  AND r.status = 'approved' AND g.status <> 'cancelled'                   -- played
+  AND (g.status = 'completed' OR r.end_time <= nyc_now())
 GROUP BY g.game_id, r.start_time, f.field_id, f.name, f.borough
 ORDER BY r.start_time DESC, g.game_id DESC;
 ```
@@ -537,7 +566,7 @@ the one joined row has `gr.user_id IS NULL`, so `COUNT(gr.user_id)` is 0 and the
 ### O5. Frequent players: `GET /api/organizer/frequent-players`
 
 Part 2 Q5 with `RANK()`, restricted to this organizer, active registrations,
-completed games and the last year. `RANK()` gives tied players the same
+played games (see "Played" below) and the last year. `RANK()` gives tied players the same
 position. The only parameter is the organizer's id (`$1`):
 
 ```sql
@@ -552,7 +581,8 @@ WITH played AS (
     JOIN Reservation r ON r.reservation_id = g.reservation_id
     WHERE g.organizer_id = $1
       AND x.registration_status = 'registered'
-      AND g.status = 'completed'
+      AND r.status = 'approved' AND g.status <> 'cancelled'                 -- played
+      AND (g.status = 'completed' OR r.end_time <= nyc_now())
       AND r.start_time >= nyc_now() - INTERVAL '1 year'
       AND r.start_time <= nyc_now()
     GROUP BY u.user_id, u.name
@@ -565,9 +595,23 @@ ORDER BY player_rank, name;
 The window function runs after `GROUP BY`, so `RANK()` orders the per-player
 counts. Every ranked player is returned; this list is not cut to a top five.
 
+**Played.** One rule decides whether a game was played, everywhere: U5 (what
+can be rated), U6 (games and hours played), O4, O5 and A5. A game counts once
+its approved booking has ended, or once the organizer marked it completed, and
+only if it wasn't called off. It is `PLAYED` in `server/src/lib/games.js`, the
+same condition the `rating_eligible` trigger checks:
+
+```sql
+r.status = 'approved' AND g.status <> 'cancelled'
+AND (g.status = 'completed' OR r.end_time <= nyc_now())
+```
+
+So a game an organizer forgot to mark completed still counts for its players,
+and the numbers on the player, organizer and admin pages agree.
+
 **One player's games: `GET /api/organizer/players/:id/games`.** Clicking a
 player opens the games they played with this organizer. The route first checks
-that the player joined one of this organizer's completed games and stayed
+that the player joined one of this organizer's played games and stayed
 registered; otherwise it returns 404, so an organizer cannot look up any player
 by id (`$1` = player id, `$2` = organizer id):
 
@@ -578,11 +622,13 @@ WHERE u.user_id = $1
   AND EXISTS (
       SELECT 1
       FROM GameRegistration x
-      JOIN PickupGame g ON g.game_id = x.game_id
+      JOIN PickupGame g  ON g.game_id = x.game_id
+      JOIN Reservation r ON r.reservation_id = g.reservation_id
       WHERE x.user_id = u.user_id
         AND x.registration_status = 'registered'
         AND g.organizer_id = $2
-        AND g.status = 'completed'
+        AND r.status = 'approved' AND g.status <> 'cancelled'               -- played
+        AND (g.status = 'completed' OR r.end_time <= nyc_now())
   );
 ```
 
@@ -595,7 +641,8 @@ WHERE (g.organizer_id = $1)
   AND (EXISTS (SELECT 1 FROM GameRegistration x
                WHERE x.game_id = g.game_id AND x.user_id = $2
                  AND x.registration_status = 'registered'))
-  AND (g.status = 'completed')
+  AND (r.status = 'approved' AND g.status <> 'cancelled'
+       AND (g.status = 'completed' OR r.end_time <= nyc_now()))            -- played
 ```
 
 Unlike the frequent-players list, this one has no one-year limit, so it shows
@@ -891,7 +938,7 @@ GROUP BY GROUPING SETS ((g.format), (g.skill_level))
 ORDER BY grouped_by, games DESC, value;
 ```
 
-**Most active players (Part 2 Q5).** Completed games with active
+**Most active players (Part 2 Q5).** Played games with active
 registrations, ranked with `RANK()`; everyone whose rank is at most five is
 kept, including ties. This is the same query as O5 without the organizer
 condition, and with the report range instead of the last year:
@@ -907,7 +954,8 @@ WITH played AS (
     JOIN PickupGame g  ON g.game_id = x.game_id
     JOIN Reservation r ON r.reservation_id = g.reservation_id
     WHERE x.registration_status = 'registered'
-      AND g.status = 'completed'
+      AND r.status = 'approved' AND g.status <> 'cancelled'                 -- played
+      AND (g.status = 'completed' OR r.end_time <= nyc_now())
       AND r.start_time >= $1::date
       AND r.start_time < $2::date + INTERVAL '1 day'
     GROUP BY u.user_id, u.name

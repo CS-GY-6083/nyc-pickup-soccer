@@ -4,6 +4,8 @@
 // Every user value is a parameter. Organizer ownership is checked in SQL;
 // knowing another organizer's game id never grants access to it.
 
+import { PLAYED } from './games.js';
+
 // O1. One hosted game's roster, active sign-ups first.
 export const ORGANIZER_GAME_SQL = `
 SELECT g.game_id
@@ -207,11 +209,12 @@ JOIN Field f ON f.field_id = r.field_id
 LEFT JOIN GameRating gr ON gr.game_id = g.game_id
 LEFT JOIN Users u ON u.user_id = gr.user_id
 WHERE g.organizer_id = $1
+  AND ${PLAYED}
 GROUP BY g.game_id, r.start_time, f.field_id, f.name, f.borough
 ORDER BY r.start_time DESC, g.game_id DESC`;
 
-// O5. Players ranked by completed games with this organizer in the last
-// year. RANK gives tied players the same position, as in Part 2 Q5.
+// O5. Players ranked by games played with this organizer in the last
+// year (PLAYED: completed, or the approved booking has ended). RANK gives tied players the same position, as in Part 2 Q5.
 export const FREQUENT_PLAYERS_SQL = `
 WITH played AS (
     SELECT u.user_id,
@@ -225,7 +228,7 @@ WITH played AS (
     JOIN Reservation r ON r.reservation_id = g.reservation_id
     WHERE g.organizer_id = $1
       AND x.registration_status = 'registered'
-      AND g.status = 'completed'
+      AND ${PLAYED}
       AND r.start_time >= nyc_now() - INTERVAL '1 year'
       AND r.start_time <= nyc_now()
     GROUP BY u.user_id, u.name
@@ -242,10 +245,11 @@ WHERE u.user_id = $1
       SELECT 1
       FROM GameRegistration x
       JOIN PickupGame g ON g.game_id = x.game_id
+      JOIN Reservation r ON r.reservation_id = g.reservation_id
       WHERE x.user_id = u.user_id
         AND x.registration_status = 'registered'
         AND g.organizer_id = $2
-        AND g.status = 'completed'
+        AND ${PLAYED}
   )`;
 
 // O6. Sign-up events (including a player who later left) in the requested

@@ -140,6 +140,14 @@ LIMIT ${limit}`;
  * Condition for "the game has not kicked off and is still on": scheduled,
  * and its field booking is approved or still waiting for review.
  */
+// A game counts as played once its approved booking has ended (or the
+// organizer marked it completed) and it wasn't called off. The same rule
+// as the rating_eligible trigger in db/schema.sql; U5, U6, O4, O5 and A5
+// all use it, so "games played" means one thing everywhere. It expects the
+// aliases g (PickupGame) and r (Reservation).
+export const PLAYED =
+  "r.status = 'approved' AND g.status <> 'cancelled' AND (g.status = 'completed' OR r.end_time <= nyc_now())";
+
 export const UPCOMING =
   "g.status = 'scheduled' AND r.status IN ('approved', 'pending') AND r.start_time > nyc_now()";
 

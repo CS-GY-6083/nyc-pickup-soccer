@@ -5,6 +5,8 @@
 // dates to the year ending today (resolveReportRange in lib/reports.js)
 // before running the queries below.
 
+import { PLAYED } from './games.js';
+
 export const ADMIN_REPORT_SUMMARY_SQL = `
 SELECT ROUND(COALESCE(SUM(EXTRACT(EPOCH FROM (r.end_time - r.start_time)) / 3600)
                       FILTER (WHERE r.status = 'approved' AND g.status <> 'cancelled'), 0), 1) AS field_usage_hours,
@@ -12,7 +14,15 @@ SELECT ROUND(COALESCE(SUM(EXTRACT(EPOCH FROM (r.end_time - r.start_time)) / 3600
        COUNT(*) FILTER (WHERE r.status = 'approved') AS approved_bookings,
        COUNT(*) FILTER (WHERE r.status = 'pending') AS pending_bookings,
        COUNT(*) FILTER (WHERE r.status = 'rejected') AS rejected_bookings,
-       COUNT(*) FILTER (WHERE r.status = 'cancelled') AS cancelled_bookings
+       COUNT(*) FILTER (WHERE r.status = 'cancelled') AS cancelled_bookings,
+       (SELECT COUNT(DISTINCT x.user_id)
+        FROM GameRegistration x
+        JOIN PickupGame g ON g.game_id = x.game_id
+        JOIN Reservation r ON r.reservation_id = g.reservation_id
+        WHERE x.registration_status = 'registered'
+          AND ${PLAYED}
+          AND r.start_time >= $1::date
+          AND r.start_time < $2::date + INTERVAL '1 day') AS active_players
 FROM Reservation r
 JOIN PickupGame g ON g.reservation_id = r.reservation_id
 WHERE r.start_time >= $1::date
@@ -124,7 +134,7 @@ WITH played AS (
     JOIN PickupGame g ON g.game_id = x.game_id
     JOIN Reservation r ON r.reservation_id = g.reservation_id
     WHERE x.registration_status = 'registered'
-      AND g.status = 'completed'
+      AND ${PLAYED}
       AND r.start_time >= $1::date
       AND r.start_time < $2::date + INTERVAL '1 day'
     GROUP BY u.user_id, u.name

@@ -254,3 +254,39 @@ describe('U6. my activity', () => {
     }
   });
 });
+
+describe('U1/U3. My games and overlapping games', () => {
+  test('a called-off upcoming game stays on My games, shown as called off', async () => {
+    const gameId = await makeGame({ start: '2026-11-20 18:00', end: '2026-11-20 20:00', players: [USERS.player.id], bookingStatus: 'pending' });
+    created.registrations.push([gameId, USERS.player.id]);
+    // What the organizer's Call off does: the game and its sign-ups are cancelled.
+    await query("UPDATE PickupGame SET status = 'cancelled' WHERE game_id = $1", [gameId]);
+    await query("UPDATE GameRegistration SET registration_status = 'cancelled' WHERE game_id = $1", [gameId]);
+    const res = await player.get('/player/games');
+    assert.equal(res.data.games.find((game) => game.game_id === gameId)?.game_state, 'cancelled');
+  });
+
+  test('past games list only games the player was still in', async () => {
+    const gameId = await makeGame({ start: '2026-11-12 06:00', end: '2026-11-12 07:00', players: [USERS.player.id], bookingStatus: 'pending' });
+    created.registrations.push([gameId, USERS.player.id]);
+    await query("UPDATE GameRegistration SET registration_status = 'cancelled' WHERE game_id = $1 AND user_id = $2", [gameId, USERS.player.id]);
+    const res = await player.get('/player/games', { when: 'past' });
+    assert.equal(res.status, 200);
+    assert.ok(res.data.games.length > 0);
+    assert.ok(!res.data.games.some((game) => game.game_id === gameId));
+  });
+
+  test('refuses to join a game that overlaps one the player is already in; back-to-back is fine', async () => {
+    const first = await makeGame({ start: '2026-12-02 18:00', end: '2026-12-02 20:00', players: [USERS.player.id], bookingStatus: 'pending' });
+    created.registrations.push([first, USERS.player.id]);
+    const overlapping = await makeGame({ start: '2026-12-02 19:00', end: '2026-12-02 21:00', bookingStatus: 'pending' });
+    const refused = await player.post(`/player/games/${overlapping}/join`);
+    assert.equal(refused.status, 409);
+    assert.match(refused.data.error, new RegExp(`game #${first} at that time`));
+
+    const next = await makeGame({ start: '2026-12-02 20:00', end: '2026-12-02 22:00', bookingStatus: 'pending' });
+    const joined = await player.post(`/player/games/${next}/join`);
+    created.registrations.push([next, USERS.player.id]);
+    assert.equal(joined.status, 201, JSON.stringify(joined.data));
+  });
+});

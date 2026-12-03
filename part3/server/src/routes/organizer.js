@@ -25,7 +25,7 @@
 import { Router } from 'express';
 import { query, withTransaction } from '../db.js';
 import { HttpError } from '../lib/errors.js';
-import { Where, gameListSql } from '../lib/games.js';
+import { PLAYED, Where, gameListSql } from '../lib/games.js';
 import {
   CANCEL_BOOKING_SQL, CANCEL_HOSTED_GAME_SQL, CANCEL_HOSTED_SIGNUPS_SQL,
   COMPLETE_GAME_SQL, CREATE_GAME_CHECK_SQL, FIELD_DAY_SQL, FREQUENT_PLAYERS_SQL,
@@ -108,6 +108,9 @@ router.post('/games', async (req, res) => {
   }
 
   const result = await withTransaction(async (client) => {
+    // One create at a time per organizer, so two at once can't both pass the
+    // pending-bookings limit below (a transaction-level lock on the user).
+    await client.query('SELECT pg_advisory_xact_lock(2, $1)', [req.user.id]);
     const { rows } = await client.query(CREATE_GAME_CHECK_SQL, [fieldId, start, end, MAX_DAYS_AHEAD, req.user.id]);
     if (rows.length === 0) throw new HttpError(404, 'That field does not exist.');
     const check = rows[0];
@@ -208,7 +211,7 @@ router.get('/players/:id/games', async (req, res) => {
     .add(`EXISTS (SELECT 1 FROM GameRegistration x
                  WHERE x.game_id = g.game_id AND x.user_id = ?
                    AND x.registration_status = 'registered')`, playerId)
-    .raw("g.status = 'completed'");
+    .raw(PLAYED);
   const { rows } = await query(gameListSql(where, { orderBy: 'r.start_time DESC' }), where.params);
   res.json({ player: player.rows[0], games: rows });
 });
