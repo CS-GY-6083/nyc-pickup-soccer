@@ -152,7 +152,8 @@ export default function GameStatus() {
   // After joining or leaving: fetch the same lookup again without the skeleton.
   function reloadQuietly() {
     const query = linkedGame ? { gameId: linkedGame } : { fieldId: linkedField, date: linkedDate };
-    api('/public/status', { params: query }).then((d) => setGames(d.games)).catch(() => {});
+    const id = latest.current; // a newer lookup bumps this, and wins
+    api('/public/status', { params: query }).then((d) => id === latest.current && setGames(d.games)).catch(() => {});
   }
 
   function submit(event) {

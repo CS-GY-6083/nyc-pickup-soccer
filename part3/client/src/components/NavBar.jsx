@@ -10,6 +10,7 @@ import { homePath, useAuth } from '../auth/AuthContext.jsx';
 import { cn } from '../lib/utils.js';
 import { Icon } from './v2/index.js';
 import ThemeToggle from './ThemeToggle.jsx';
+import BallLogo from './v2/BallLogo.jsx';
 
 const WRAP = 'mx-auto w-full max-w-[1240px] px-4 sm:px-6';
 const LINK =
@@ -21,15 +22,8 @@ const onMap = (path) => path === '/map' || path.startsWith('/fields/');
 
 function Brand() {
   return (
-    <Link to="/" aria-label="NYC Pickup Soccer, home" className="flex flex-none items-center gap-2.5 rounded-lg py-1 pr-2 no-underline">
-      <span aria-hidden="true" className="relative grid size-9 place-items-center overflow-hidden rounded-[11px] bg-sign">
-        <span className="absolute inset-x-0 top-[3px] h-px bg-[var(--sign-rule)] opacity-90" />
-        <svg viewBox="0 0 24 24" className="mt-0.5 size-[22px]">
-          <circle cx="12" cy="12" r="10" fill="var(--vivid)" />
-          <path d="M12 2v20" stroke="var(--p-green-950)" strokeOpacity="0.55" strokeWidth="1.4" />
-          <circle cx="12" cy="12" r="3.6" fill="none" stroke="var(--p-green-950)" strokeOpacity="0.55" strokeWidth="1.4" />
-        </svg>
-      </span>
+    <Link to="/" aria-label="NYC Pickup Soccer, home" className="group/brand flex flex-none items-center gap-2.5 rounded-lg py-1 pr-2 no-underline">
+      <BallLogo className="size-9 flex-none drop-shadow-[0_1px_1.5px_var(--shadow)] dark:[--ball-rim:#d7dde3] transition-transform duration-300 ease-out group-hover/brand:rotate-[72deg] motion-reduce:transition-none" />
       <span className="font-display text-[17px] leading-none font-bold tracking-[-0.02em] whitespace-nowrap text-foreground">NYC Pickup Soccer</span>
     </Link>
   );

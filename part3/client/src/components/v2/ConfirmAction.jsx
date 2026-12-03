@@ -64,7 +64,7 @@ export default function ConfirmAction({
           ref={yes}
           variant={confirmVariant ?? (variant === 'danger' ? 'danger' : 'primary')}
           size="sm"
-          onClick={() => { setAsking(false); onConfirm(); }}
+          onClick={() => { returnFocus.current = true; setAsking(false); onConfirm(); }}
         >
           {confirmLabel}
         </Button>

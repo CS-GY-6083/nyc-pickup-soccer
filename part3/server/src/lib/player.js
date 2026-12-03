@@ -172,6 +172,11 @@ JOIN PickupGame other ON other.game_id = x.game_id AND other.status = 'scheduled
 JOIN Reservation ro
   ON ro.reservation_id = other.reservation_id AND ro.status IN ('approved', 'pending')
 WHERE g.game_id = $1
+  -- Only for a game that could be joined; otherwise the join fails with
+  -- its own reason (full, started, called off).
+  AND g.status = 'scheduled'
+  AND r.status IN ('approved', 'pending')
+  AND r.start_time > nyc_now()
   AND tsrange(ro.start_time, ro.end_time) && tsrange(r.start_time, r.end_time)
 ORDER BY ro.start_time
 LIMIT 1`;

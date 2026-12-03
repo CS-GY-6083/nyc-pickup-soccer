@@ -113,6 +113,7 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 | File | What it is |
 |---|---|
 | `client/index.html` | The HTML page Vite serves, with the root element and a small inline script that applies the saved light/dark theme before the page paints. |
+| `client/public/favicon.svg` | The browser-tab icon: the same soccer ball as the logo (light rim in dark mode). |
 | `client/package.json` | Client dependencies (React 19, React Router, Tailwind CSS 4, MapLibre, Recharts, Motion, lucide icons, bundled fonts) and the `dev`, `build` and prototype scripts. |
 | `client/vite.config.js` | Vite config: the React and Tailwind plugins, the `@/` import alias for `src/`, and the dev proxy that forwards `/api` to the Express server. |
 | `client/vite.proto.config.js` | Vite config that builds `client/prototype/` into one self-contained HTML file that works offline. |
@@ -163,6 +164,7 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 | `client/src/components/v2/MyStatus.jsx` | Small "You're in" / "You left" pill for the logged-in viewer's own sign-up on a game. |
 | `client/src/components/v2/DelayedTag.jsx` | "Delayed" pill for a game the organizer marked delayed (O3). |
 | `client/src/components/v2/BookingPill.jsx` | A field booking's state as a coloured pill (pending, approved, rejected, withdrawn), used by admin All games and organizer Hosted games. |
+| `client/src/components/v2/BallLogo.jsx` | The logo: a black-and-white soccer ball drawn in SVG (central pentagon, seams, rim pentagons), with a light rim on dark backgrounds. |
 | `client/src/components/v2/ConfirmAction.jsx` | A button that asks before it acts, in place (no browser dialog): Leave, Complete and Call off. |
 | `client/src/components/v2/DataTable.jsx` | The card-style data table used by every report, with right-aligned number columns. |
 | `client/src/components/v2/GameActions.jsx` | On a game's page: join or leave in place (U3/U4), a spots-taken bar, Add to calendar and Copy link. |
