@@ -121,10 +121,33 @@ Use GitHub OpenID Connect instead of AWS access keys.
 
 1. In IAM, add the identity provider `https://token.actions.githubusercontent.com` with audience `sts.amazonaws.com` if the AWS account does not already have it.
 2. Create a role named `github-actions-ecs-role` that trusts that provider.
-3. Restrict its trust condition to this repository and the `main` branch:
+3. Restrict its trust condition to this repository and the `main` branch. This repository was created after GitHub's July 15, 2026 OIDC claim change, so its numeric organization and repository IDs are part of the subject:
 
 ```text
-repo:CS-GY-6083/nyc-pickup-soccer:ref:refs/heads/main
+repo:CS-GY-6083@344495903/nyc-pickup-soccer@1459218897:ref:refs/heads/main
+```
+
+Use this trust policy, replacing `<AWS_ACCOUNT_ID>` with the 12-digit AWS account number:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::<AWS_ACCOUNT_ID>:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+          "token.actions.githubusercontent.com:sub": "repo:CS-GY-6083@344495903/nyc-pickup-soccer@1459218897:ref:refs/heads/main"
+        }
+      }
+    }
+  ]
+}
 ```
 
 4. Give the role permission to push images to the one ECR repository and these ECS actions:
