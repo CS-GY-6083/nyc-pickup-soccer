@@ -23,7 +23,7 @@ Polish for the demo, after a frontend and a backend audit. All merged, deployed 
   - **Home pages:** the player home has your next game with a countdown, your past year and badges. The organizer home has the next 30 days and "Needs your attention".
   - **Ratings:** a star picker for U5, and an average with a histogram for O4.
 - **Demo data (#15):** `db/reset.sh` now also loads a year of made-up activity: 44 more users (password `demo123`), about 300 games on 33 fields, about 3,000 sign-ups and 865 ratings. Grace, Liam and Kwame are the busiest accounts. `DEMO_DATA=0` skips it; the tests never load it.
-- **If you pull:** run `db/reset.sh` once (new indexes, and the demo data).
+- **If you pull:** run `db/reset.sh` once (new indexes, and the demo data). The live database was reset with the demo data on Dec 3, so anything added to it before then is gone.
 - **Server tests:** 225.
 - See the new "Extras worth showing" table in [`DEMO.md`](DEMO.md).
 
@@ -111,8 +111,8 @@ Hosted on Vercel with a Neon Postgres database. Demo logins from `db/seed.sql`:
 All required use cases are done and live. What's left is the hand-in and the demo on Dec 8.
 
 **Abhinav**
-- Load the demo data on the live database (`db/reset.sh` with the owner URL), so we rehearse on what the professor will see.
-- Dec 7: `db/backup.sh` on the live database, and the ER diagram as an image.
+- ~~Load the demo data on the live database~~: done Dec 3. Live now has 68 users, 322 games, 3,143 sign-ups and 882 ratings, with today's dates. Log in as Grace, Kwame or Maria to rehearse.
+- Dec 7: `db/backup.sh` on the live database, and the ER diagram as an image. **Install PostgreSQL 18's client first** (`brew install postgresql@18`): the live database runs PostgreSQL 18, and `pg_dump` 17 refuses to dump it.
 - Demo morning: `db/reset.sh` on the live database again (fresh dates; game 16 shows Delayed).
 
 **Everyone**

@@ -8,7 +8,7 @@ The spec says the demo "will mainly consist of running application on a bunch of
 
    `cd part3/db && DATABASE_URL='<owner URL, unpooled>' ./reset.sh`
 
-   This wipes the live database and reloads the sample data. Do it on purpose, once.
+   This wipes the live database and reloads the sample data, the NYC fields and the demo data (`db/demo_data.sql`: a year of games, sign-ups and ratings; demo users' password is `demo123`). Do it on purpose, once.
 2. **Open https://nyc-pickup-soccer.vercel.app once,** so the free database wakes up before the professor's first click.
 3. **Have three browser profiles ready:** player, organizer and admin, plus one private window for logged-out tests.
 
