@@ -6,9 +6,9 @@ The spec says the demo "will mainly consist of running application on a bunch of
 
 1. **The morning of the demo, reset the live data.** This moves the sample dates forward, so upcoming games are still upcoming:
 
-   `cd part3/db && DATABASE_URL='<owner URL, unpooled>' ./reset.sh`
+   `part3/db/reset-live.sh`
 
-   This wipes the live database and reloads the sample data, the NYC fields and the demo data (`db/demo_data.sql`: a year of games, sign-ups and ratings; demo users' password is `demo123`). Do it on purpose, once.
+   It reads the live connection from `part3/.env.production.local`, asks you to type `RESET`, then prints the game counts and checks the site's health. This wipes the live database and reloads the sample data, the NYC fields and the demo data (`db/demo_data.sql`: a year of games, sign-ups and ratings; demo users' password is `demo123`). Do it on purpose, once.
 2. **Open https://nyc-pickup-soccer.vercel.app once,** so the free database wakes up before the professor's first click.
 3. **Have three browser profiles ready:** player, organizer and admin, plus one private window for logged-out tests.
 

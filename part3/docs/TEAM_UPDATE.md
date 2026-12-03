@@ -112,8 +112,9 @@ All required use cases are done and live. What's left is the hand-in and the dem
 
 **Abhinav**
 - ~~Load the demo data on the live database~~: done Dec 3. Live now has 68 users, 322 games, 3,143 sign-ups and 882 ratings, with today's dates. Log in as Grace, Kwame or Maria to rehearse.
-- Dec 7: `db/backup.sh` on the live database, and the ER diagram as an image. **Install PostgreSQL 18's client first** (`brew install postgresql@18`): the live database runs PostgreSQL 18, and `pg_dump` 17 refuses to dump it.
-- Demo morning: `db/reset.sh` on the live database again (fresh dates; game 16 shows Delayed).
+- ~~Database backup~~: done Dec 3, `backup/nyc_fields-2026-12-03.sql` (PostgreSQL 18's client is installed; `db/backup.sh` now picks the `pg_dump` that matches the server, and leaves out Neon's own `neon_auth` schema). It restores with identical counts.
+- The ER diagram as an image: paste the Mermaid block from `docs/SCHEMA.md` into mermaid.live and export a PNG.
+- Demo morning: `part3/db/reset-live.sh` (fresh dates; game 16 shows Delayed). It asks you to type `RESET` first.
 
 **Everyone**
 - The joint run on the live site: Jason creates a game, Abhinav approves it, Devansh joins it.

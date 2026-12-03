@@ -13,7 +13,9 @@ This lists every file in `part3/`, the NYC Pickup Soccer web app (React + Expres
 | `db/demo_data.sql` | A year of made-up activity on top of the seed for the demo (44 users with password `demo123`, about 300 games on 33 fields, their sign-ups and ratings, closures). Deterministic; skip it with `DEMO_DATA=0`. The tests never load it. |
 | `db/shift_dates.sql` | Moves every sample date forward by whole weeks so that upcoming seed games are still upcoming on the day you run it. |
 | `db/reset.sh` | Rebuilds the database from scratch (local or hosted) by running `schema.sql`, `roles.sql`, `seed.sql`, `open_data_fields.sql`, `demo_data.sql` and `shift_dates.sql`. |
-| `db/backup.sh` | Writes `backup/nyc_fields-<date>.sql` with `pg_dump`: every table's structure and data (no login sessions, owners or grants), for the hand-in. Only reads the database. |
+| `db/reset-live.sh` | Demo morning: rebuilds the live database with today's dates using the owner connection in `.env.production.local` (asks you to type RESET first), then prints the game counts and checks the site's health. |
+| `db/backup.sh` | Writes `backup/nyc_fields-<date>.sql` with `pg_dump` (the version that matches the server): every table's structure and data (no login sessions, owners, grants or Neon's own `neon_auth` schema), for the hand-in. Only reads the database. |
+| `backup/nyc_fields-2026-12-03.sql` | The hand-in database backup, from the live database: every table's structure and data. Restore with `createdb x && psql -d x -f backup/nyc_fields-2026-12-03.sql`. |
 | `db/create_app_login.sh` | Creates or updates `soccer_web`, the login the hosted app connects with, as a member of `soccer_app` with statement, lock and idle timeouts. |
 
 ## `db/migrations/`
