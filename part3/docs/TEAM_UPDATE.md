@@ -1,8 +1,16 @@
-# Team update: Nov 25, 2026
+# Team update: Dec 3, 2026
 
 Shared team status for Abhinav, Jason and Devansh.
 
-## Follow-up completed Nov 25 (merge and redeploy next)
+## New on Dec 3 (merged and live)
+
+Every required use case is now done and on the live site.
+
+- **Deployed Dec 3.** Checked on the live site as the demo player, organizer and admin: U5, U6, the A5 totals and the O6 presets load real data, and each role is still refused on the other roles' pages.
+- **Fix (PR #11):** U6 with a custom range that starts or ends mid-month counted every game in those months, so the monthly rows didn't add up to the totals (Oct 15–20 showed 1 game in total but 4 in October). The rows now count only games inside the chosen dates. A5's past-year figure also used to run to this time tomorrow; it now ends with today, like the default report, so the two always agree.
+- **Server tests:** 217.
+
+## Jason's PR #9, merged Dec 3
 
 - **U5 ratings:** eligible completed games, one 1–5-star rating and optional
   comment per player/game, with the database trigger still enforcing the rule.
@@ -63,7 +71,7 @@ Hosted on Vercel with a Neon Postgres database. Demo logins from `db/seed.sql`:
 
 ## Done so far
 
-- **Base app:** Express API and React app, logins checked with md5 (as the spec says), sessions stored in Postgres, role checks on every request, shared game-list SQL, the date-shift script, and 215 server tests (run with the live site's limited database permissions).
+- **Base app:** Express API and React app, logins checked with md5 (as the spec says), sessions stored in Postgres, role checks on every request, shared game-list SQL, the date-shift script, and 217 server tests (run with the live site's limited database permissions).
 - **Database:** the `GameState` view for game states, and the `soccer_app` / `soccer_readonly` roles with a restricted login for the live site.
 - **Public pages (Abhinav):** search upcoming games (P1), game status by game number or by field and date (P2), register, log in, log out and the goodbye page (P3–P5).
 - **Field map and field pages (Abhinav):** every field with its game counts, filters, and a "near me" sort using distances computed in SQL, plus opening hours and closures.
@@ -77,26 +85,21 @@ Hosted on Vercel with a Neon Postgres database. Demo logins from `db/seed.sql`:
 
 ## Still to do
 
-The required application use cases are complete. Merge the follow-up PR,
-redeploy it, smoke-test all three demo logins, then finish the hand-in artifacts
-and rehearsal below.
-
-**Jason**
-- O6 "Past month" report preset: completed in `dev_jason_followup` (spec: "last year / last month").
-- O4–O6 SQL in `USE_CASES.md` and Jason's section of `WHO_DID_WHAT.md`: reviewed against the implementation.
+All required use cases are done and live. What's left is the hand-in and the demo on Dec 8.
 
 **Abhinav**
-- After U5/U6 merge: client clean-up, including:
+- Client clean-up, no new features:
   - lazy-loading pages (the first load is about 1 MB);
   - an error screen instead of a blank page;
   - confirm before Leave, Cancel and Complete;
-  - fewer repeat requests, and accessibility fixes.
+  - accessibility fixes, and removing unused files (`ComingSoon.jsx` is no longer used).
 - Dec 7: `db/backup.sh` on the live database, and the ER diagram as an image.
+- Demo morning: `db/reset.sh` on the live database (fresh dates; game 16 then shows Delayed).
 
 **Everyone**
 - The joint run on the live site: Jason creates a game, Abhinav approves it, Devansh joins it.
-- Fix your sections of `WHO_DID_WHAT.md` and add to `EVALUATION.md`.
-- Rehearse with `DEMO.md`. Each of us should be able to explain our own code.
+- Agree on `WHO_DID_WHAT.md`. PR #9 moved U5, U6 and the A5 totals from Devansh's list to Jason's, so Devansh's section now has U1–U4 and the first A5 only. Then add to `EVALUATION.md`.
+- Rehearse with `DEMO.md`. Each of us should be able to explain our own code, and someone needs to own explaining U5 and U6.
 
 ## Working on the code
 

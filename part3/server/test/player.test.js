@@ -241,4 +241,16 @@ describe('U6. my activity', () => {
     assert.equal((await player.get('/player/activity', { from: 'not-a-date' })).status, 400);
     assert.equal((await player.get('/player/activity', { from: '2021-11-13', to: '2026-11-14' })).status, 400);
   });
+
+  test('a range that starts or ends mid-month counts only its own dates, so the months add up to the totals', async () => {
+    // Grace played 4 games in October 2026 but only 1 between Oct 15 and 20.
+    for (const [from, to] of [['2026-10-15', '2026-10-20'], ['2026-09-20', '2026-10-10']]) {
+      const res = await player.get('/player/activity', { from, to });
+      assert.equal(res.status, 200);
+      const games = res.data.months.reduce((sum, row) => sum + row.games_played, 0);
+      const hours = res.data.months.reduce((sum, row) => sum + row.hours_played, 0);
+      assert.equal(games, res.data.summary.games_played, `${from}..${to} games`);
+      assert.equal(hours, res.data.summary.hours_played, `${from}..${to} hours`);
+    }
+  });
 });

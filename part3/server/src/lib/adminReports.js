@@ -21,22 +21,24 @@ WHERE r.start_time >= $1::date
 // The mapped equivalent of the airline spec's month/year revenue totals:
 // this free app reports approved, non-cancelled field-usage hours. These
 // two figures are returned together regardless of the selected detail range.
+// Both periods use whole days ending today, the same bounds as the default
+// report range, so the past-year figure always matches the default summary.
 export const ADMIN_PERIOD_COMPARISON_SQL = `
 SELECT ROUND(COALESCE(SUM(EXTRACT(EPOCH FROM (r.end_time - r.start_time)) / 3600)
                       FILTER (WHERE r.status = 'approved'
                                     AND g.status <> 'cancelled'
-                                    AND r.start_time >= nyc_now() - INTERVAL '1 month'), 0), 1)
+                                    AND r.start_time >= (nyc_now() - INTERVAL '1 month')::date), 0), 1)
            AS last_month_usage_hours,
        ROUND(COALESCE(SUM(EXTRACT(EPOCH FROM (r.end_time - r.start_time)) / 3600)
                       FILTER (WHERE r.status = 'approved'
                                     AND g.status <> 'cancelled'
-                                    AND r.start_time >= nyc_now() - INTERVAL '1 year'), 0), 1)
+                                    AND r.start_time >= (nyc_now() - INTERVAL '1 year')::date), 0), 1)
            AS last_year_usage_hours,
-       COUNT(*) FILTER (WHERE r.start_time >= nyc_now() - INTERVAL '1 month') AS last_month_bookings,
-       COUNT(*) FILTER (WHERE r.start_time >= nyc_now() - INTERVAL '1 year') AS last_year_bookings
+       COUNT(*) FILTER (WHERE r.start_time >= (nyc_now() - INTERVAL '1 month')::date) AS last_month_bookings,
+       COUNT(*) FILTER (WHERE r.start_time >= (nyc_now() - INTERVAL '1 year')::date) AS last_year_bookings
 FROM Reservation r
 JOIN PickupGame g ON g.reservation_id = r.reservation_id
-WHERE r.start_time < nyc_now() + INTERVAL '1 day'`;
+WHERE r.start_time < nyc_now()::date + INTERVAL '1 day'`;
 
 export const BOOKINGS_BY_MONTH_SQL = `
 WITH months AS (

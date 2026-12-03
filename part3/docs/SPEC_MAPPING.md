@@ -70,7 +70,7 @@ The course's Part 3 use cases are written for the Air Ticket Reservation System.
 | Prepared statements | Every value is a `$n` parameter. SQL injection attempts are tested (`auth.test.js`, `public.test.js`, `fields.test.js`). |
 | Prevent cross-site scripting | React escapes all text; no `innerHTML` anywhere; an enforced Content-Security-Policy. |
 | Usable interface | One home page per role; every list has filters, empty states and error messages. |
-| Invalid input | Server-side validation for every field (`server/src/lib/validate.js`); database CHECK constraints as the last line; 215 server tests. |
+| Invalid input | Server-side validation for every field (`server/src/lib/validate.js`); database CHECK constraints as the last line; 217 server tests. |
 | Extra tables or attributes merged into Part 2 | `GameRating`, and `PickupGame.delayed` / `delay_note`, are in `part2/create_tables.sql` and the relational schema. |
 
 ## Deviations, and why

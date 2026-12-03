@@ -1,18 +1,35 @@
 // Admin report use case A5. "Now" is frozen at 2026-11-14 12:00.
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { USERS, startTestServer } from './helpers.js';
+import { USERS, query, startTestServer } from './helpers.js';
 
 let server;
 let admin;
+let tomorrow; // an approved booking tomorrow morning, after "today" ends
 
 before(async () => {
   server = await startTestServer();
   admin = server.client();
   await admin.login(USERS.admin);
+  const { rows: [reservation] } = await query(
+    `INSERT INTO Reservation
+       (user_id, field_id, start_time, end_time, status, requested_at, reviewed_by, reviewed_at)
+     VALUES (3, 3, '2026-11-15 08:00', '2026-11-15 09:00', 'approved', '2026-11-10 09:00', 1, '2026-11-10 10:00')
+     RETURNING reservation_id`,
+  );
+  const { rows: [game] } = await query(
+    `INSERT INTO PickupGame (organizer_id, reservation_id, format, skill_level, max_players)
+     VALUES (3, $1, '5v5', 'all levels', 10) RETURNING game_id`,
+    [reservation.reservation_id],
+  );
+  tomorrow = { reservationId: reservation.reservation_id, gameId: game.game_id };
 });
 
-after(async () => server.stop());
+after(async () => {
+  await query('DELETE FROM PickupGame WHERE game_id = $1', [tomorrow.gameId]);
+  await query('DELETE FROM Reservation WHERE reservation_id = $1', [tomorrow.reservationId]);
+  server.stop();
+});
 
 describe('A5. admin reports', () => {
   test('only admins can open reports', async () => {
@@ -39,6 +56,12 @@ describe('A5. admin reports', () => {
     assert.ok(res.data.comparison.last_month_usage_hours > 0);
     assert.ok(res.data.comparison.last_year_usage_hours >= res.data.comparison.last_month_usage_hours);
     assert.ok(res.data.comparison.last_year_bookings >= res.data.comparison.last_month_bookings);
+  });
+
+  test('the past-year comparison matches the default summary (both end with today)', async () => {
+    const res = await admin.get('/admin/reports');
+    assert.equal(res.data.comparison.last_year_usage_hours, res.data.summary.field_usage_hours);
+    assert.equal(res.data.comparison.last_year_bookings, res.data.summary.bookings);
   });
 
   test('supports an inclusive custom range and checks its order', async () => {

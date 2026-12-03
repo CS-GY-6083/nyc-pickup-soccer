@@ -24,7 +24,7 @@ The spec says the demo "will mainly consist of running application on a bunch of
 | # | Do | Expect |
 |---|---|---|
 | 1 | **Find games:** pick a borough and a date range | Upcoming games only, each with its state and spots left. |
-| 2 | **Game status:** enter game number 16 | The current game state, field, kick-off, organizer and availability. A Delayed tag and note appear after step 18. |
+| 2 | **Game status:** enter game number 16 | The current game state, field, kick-off, organizer and availability. After the morning reset, game 16 also shows a **Delayed** tag and the organizer's note (spec: flight status); without the reset, it appears after step 18. |
 | 3 | **Game status:** pick a field and a date | Every game at that field that day. |
 | 4 | **Map:** filter by borough; try "Near me" | 364 fields; distances are worked out in SQL. |
 | 5 | **Register** a new player with a short password, then a valid one | A clear error, then the player's home page. |
