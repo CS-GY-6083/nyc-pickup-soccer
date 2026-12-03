@@ -8,7 +8,7 @@ Team: Abhinav Sivakumar (as21153), Devansh Vikram (dv2482), Jason Parmar (jsp928
 
 | Member | Use cases | Pull requests |
 |---|---|---|
-| Abhinav | Infrastructure; public pages P1–P7; admin A1–A4; the delayed status (O3); robustness and security; hosting | #1, #4, #5, #6, #7, and the early commits on `main` |
+| Abhinav | Infrastructure; public pages P1–P7; admin A1–A4; the delayed status (O3); robustness and security; hosting; the Dec 3 polish (game pages, popular-times heatmap, home pages, demo data) | #1, #4–#8, #11–#15, and the early commits on `main` |
 | Jason | Organizer O1–O6; final integration for U5, U6 and the A5 month/year comparison | #2 (`dev_jason_task`), #9 (`dev_jason_followup`) |
 | Devansh | Player U1–U4; initial admin reports A5 | #3 (branch `codex/devansh-player-reports`) |
 
@@ -50,6 +50,12 @@ Pull requests are squash-merged, so each one shows up as a single commit on `mai
   - the cross-site request check, security headers and the Content-Security-Policy;
   - booking limits, the health check and request logs.
 - **Hosting:** Vercel and Neon, the least-privilege login for the live site, and deploys.
+- **Dec 3 polish** (PRs #11–#15, after reviewing PR #9):
+  - the U6 custom-range and A5 comparison fixes;
+  - faster first load, the error screen and confirm-before-acting;
+  - one "played" rule across U5, U6, O4, O5 and A5, and no double-booking;
+  - game pages with join in place, the popular-times heatmap, and the player and organizer home pages;
+  - the star picker and rating summary, and the demo data (`db/demo_data.sql`).
 - **Docs:** `README.md`, `WORK_PLAN.md`, `TEAM_UPDATE.md`, `SPEC_MAPPING.md`, `SCHEMA.md`, `DEMO.md`, `EVALUATION.md` (draft), and the public, admin and shared sections of `USE_CASES.md`.
 
 ## Jason
