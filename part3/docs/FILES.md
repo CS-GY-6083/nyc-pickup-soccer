@@ -164,6 +164,9 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 | `client/src/components/v2/BookingPill.jsx` | A field booking's state as a coloured pill (pending, approved, rejected, withdrawn), used by admin All games and organizer Hosted games. |
 | `client/src/components/v2/ConfirmAction.jsx` | A button that asks before it acts, in place (no browser dialog): Leave, Complete and Call off. |
 | `client/src/components/v2/DataTable.jsx` | The card-style data table used by every report, with right-aligned number columns. |
+| `client/src/components/v2/GameActions.jsx` | On a game's page: join or leave in place (U3/U4), a spots-taken bar, Add to calendar and Copy link. |
+| `client/src/components/v2/PopularTimes.jsx` | The weekday × hour heatmap of when games are booked (A5 and the field page); a real table, so screen readers get every number. |
+| `client/src/components/v2/Stars.jsx` | Star ratings: `Stars` (display), `StarPicker` (choose 1–5, a radio group) and `RatingSummary` (average, count, histogram). |
 | `client/src/components/v2/JoinButton.jsx` | Join / Joined toggle button, used on the U3 search page. |
 | `client/src/components/v2/LiveDot.jsx` | Pulsing dot for a game that is in play. |
 | `client/src/components/v2/BoroughBullet.jsx` | Coloured borough disc with a two-letter code (MN, BK, QN, BX, SI). |
@@ -193,6 +196,7 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 | File | What it is |
 |---|---|
 | `client/src/lib/fields.js` | `loadFields()`: the list of every field, fetched once and shared by the pages with a field filter or picker for five minutes; `forgetFields()` after an admin adds a field. |
+| `client/src/lib/calendar.js` | Builds a game's .ics calendar file in the browser (Add to calendar). |
 | `client/src/lib/utils.js` | `cn()`, which joins Tailwind class names and lets later ones override earlier conflicting ones. |
 | `client/src/lib/theme.js` | `useTheme()` and `setTheme()`, which save the light/dark/system choice in the browser and apply it to the page. |
 | `client/src/lib/useResolvedTheme.js` | Hook that returns `light` or `dark` after resolving `system` against the operating system setting (used by the maps). |
@@ -225,33 +229,35 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 | File | What it is |
 |---|---|
 | `client/src/pages/public/Home.jsx` | Public home page and P1: search upcoming games by borough, field, one day or date range, format and skill level, with the filters kept in the URL (Abhinav). |
-| `client/src/pages/public/GameStatus.jsx` | P2: look up a game's status by game number or by field and date (Abhinav). |
+| `client/src/pages/public/GameStatus.jsx` | P2: look up a game's status by game number or by field and date; a single game is its page, with join or leave in place, spots taken, Add to calendar and Copy link (Abhinav). |
 | `client/src/pages/public/Register.jsx` | P3: registration form for players and organizers (Abhinav). |
 | `client/src/pages/public/Login.jsx` | P4: login form that afterwards returns to the page that asked for a login, or to the user's home page (Abhinav). |
 | `client/src/pages/public/Logout.jsx` | P5: ends the session on the server, then goes to the goodbye page (Abhinav). |
 | `client/src/pages/public/Goodbye.jsx` | P5: the page shown after logging out (Abhinav). |
 | `client/src/pages/public/FieldMap.jsx` | P6: field finder with filters, a list and a map, "near me" distance and sorting, all kept in the URL (Abhinav). |
-| `client/src/pages/public/FieldPage.jsx` | P7: one field's photo, address and map, opening hours, closures and upcoming games (Abhinav). |
+| `client/src/pages/public/FieldPage.jsx` | P7: one field's photo, address and map, opening hours, closures, upcoming games, and when games are on there (heatmap); organizers get "Book a game here" (Abhinav). |
 
 ## `client/src/pages/player/`
 
 | File | What it is |
 |---|---|
-| `client/src/pages/player/PlayerHome.jsx` | Player home page, showing only the player use cases (Devansh). |
+| `client/src/pages/player/PlayerHome.jsx` | Player home page: your next game with a countdown and Add to calendar, your past year in numbers, and the player use cases with live badges (Devansh; overview: Abhinav). |
 | `client/src/pages/player/playerUseCases.js` | The player menu entries (U1, U2/U3, U5, U6), shared with the organizer home page. |
+| `client/src/pages/player/usePlayerOverview.js` | Loads a player's upcoming games, past-year activity and games to rate for the home pages, and adds the menu badges. |
+| `client/src/pages/player/NextGame.jsx` | "Your next game" and "Your past year" blocks for the player and organizer home pages. |
 | `client/src/pages/player/PlayerGames.jsx` | U1: my upcoming or past games with date, borough and field filters, and U4: leave a game (Devansh). |
 | `client/src/pages/player/PlayerSearch.jsx` | U2: search upcoming games, and U3: join or re-join one (Devansh). |
-| `client/src/pages/player/PlayerRatings.jsx` | U5: eligible completed games, existing ratings, and the 1–5-star/comment submission form. |
+| `client/src/pages/player/PlayerRatings.jsx` | U5: eligible completed games (still to rate first), existing ratings, and a 1–5 star picker with a comment. |
 | `client/src/pages/player/PlayerActivity.jsx` | U6: past-year or custom totals, six-month/default or custom monthly chart, and hours table. |
 
 ## `client/src/pages/organizer/`
 
 | File | What it is |
 |---|---|
-| `client/src/pages/organizer/OrganizerHome.jsx` | Organizer home page with the organizer use cases and, since organizers also play, the player ones (Jason). |
+| `client/src/pages/organizer/OrganizerHome.jsx` | Organizer home page: the next 30 days in numbers, what needs attention (mark ended games completed in place, bookings waiting, delayed games), the organizer use cases and, since organizers also play, the player ones (Jason; overview: Abhinav). |
 | `client/src/pages/organizer/OrganizerGames.jsx` | O1: hosted games with filters and rosters, and O3: buttons to complete, cancel, mark delayed or mark back on time (Jason). |
 | `client/src/pages/organizer/CreateGame.jsx` | O2: pick a field, day and open slot, then create the pending booking and its game; also lists my games in the next 30 days (Jason). |
-| `client/src/pages/organizer/OrganizerRatings.jsx` | O4: the average rating and every comment for each hosted game (Jason). |
+| `client/src/pages/organizer/OrganizerRatings.jsx` | O4: an overall summary (average, count, 5-to-1 histogram), then the average rating and every comment for each played game (Jason). |
 | `client/src/pages/organizer/FrequentPlayers.jsx` | O5: the players who played in my games most in the last year, and the games each one played (Jason). |
 | `client/src/pages/organizer/OrganizerReports.jsx` | O6: sign-up totals and a monthly bar chart with Past year, Past month and custom date-range choices (Jason). |
 

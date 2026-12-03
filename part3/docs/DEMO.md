@@ -40,7 +40,7 @@ The spec says the demo "will mainly consist of running application on a bunch of
 | 10 | **Leave** a game more than 24 hours away | "You left"; the spot opens for someone else. |
 | 11 | Try to leave a game less than 24 hours away | Refused; the row says "can't leave now". |
 | 12 | Two players, same last spot | Only one gets it. Show `player.test.js` ("last spot"): two joins at once, exactly one succeeds, because the game row is locked first (Part 2 Q11). |
-| 13 | **Rate** a game not yet played (U5) | Refused by the database trigger. A played game can be rated once, 1–5 stars, with a comment. |
+| 13 | **Rate** a game not yet played (U5) | Refused by the database trigger. A played game can be rated once: pick 1–5 stars, add a comment. |
 | 14 | **My activity** (U6) | Total for the past year plus a chart of the last 6 months; a custom range changes both. |
 
 U5 and U6 are complete and covered by the player API tests. For U5, use an
@@ -78,6 +78,17 @@ does not block the successful demo step.
 | 29 | Use `<script>alert(1)</script>` as a closure reason or a comment | Shown as text; nothing runs (React escaping plus the Content-Security-Policy). |
 | 30 | Bad input: an end time before the start, a past date, letters in a number | A specific message for each, from the server's checks and the database's constraints. |
 | 31 | **Log out** | The goodbye page. Back or reload doesn't show private pages any more. |
+
+## Extras worth showing, if there is time
+
+| Do | Expect |
+|---|---|
+| **Admin → Reports → Popular booking times** | A weekday × hour heatmap of approved games. The SQL spreads each game over its hours with `generate_series` in a `LATERAL` join and ranks the busiest slots with `RANK()`. The month table shows the change from the month before (`LAG()`). |
+| **A field page**, e.g. McCarren Park | "When games are on here": the same heatmap for one field. Organizers also get **Book a game here**. |
+| **Player home**, as Grace | Her next game with a countdown and **Add to calendar** (an .ics file), her past year in numbers, and badges such as "8 upcoming" and "19 to rate". |
+| **Any game's page** (click a row anywhere) | Spots taken as a bar, **Join** or **Leave** in place, Copy link. Joining a game that overlaps one you're already in is refused ("You're already playing game #N at that time"). |
+| **Organizer home**, as Kwame | The next 30 days in numbers and **Needs your attention**: mark a game that ended completed right there. |
+| **Organizer → Game ratings** | The overall average and a 5-to-1 histogram, then every comment. |
 
 ## If asked to explain code
 

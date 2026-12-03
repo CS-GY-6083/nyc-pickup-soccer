@@ -15,6 +15,7 @@ import {
 import { formatSlot, todayInNewYork } from '../../format.js';
 import { fieldPhoto } from '../../lib/fieldPhotos.js';
 import { cn } from '../../lib/utils.js';
+import GameActions from '../../components/v2/GameActions.jsx';
 
 const BOOKING = {
   approved: 'Approved by an admin',
@@ -25,7 +26,7 @@ const BOOKING = {
 
 const TONE_TEXT = { go: 'text-accent-ink', wait: 'text-warning', stop: 'text-destructive', info: 'text-[color:var(--info)]' };
 
-function StatusResult({ game }) {
+function StatusResult({ game, onChanged }) {
   const s = gameState(game.game_state);
   const mine = myStatus(game);
   const delay = delayInfo(game);
@@ -58,10 +59,13 @@ function StatusResult({ game }) {
               Reason from the admin: {game.rejection_reason}
             </p>
           )}
-          <Button to={`/fields/${game.field_id}`} variant="secondary" className="mt-4">
+          <div className="mt-5 border-t border-line-soft pt-4">
+            <GameActions game={game} onChanged={onChanged} />
+          </div>
+          <Link to={`/fields/${game.field_id}`} className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-accent-ink no-underline hover:underline">
             More games at this field
             <Icon icon={ArrowRight} tone="label" size="16px" />
-          </Button>
+          </Link>
         </div>
         <dl className={cn(CARD, 'grid grid-cols-2 gap-x-4 gap-y-3 text-[14px]')}>
           <div className="col-span-2">
@@ -145,6 +149,12 @@ export default function GameStatus() {
       .finally(() => id === latest.current && setBusy(false));
   }, [linkedGame, linkedField, linkedDate, refresh]);
 
+  // After joining or leaving: fetch the same lookup again without the skeleton.
+  function reloadQuietly() {
+    const query = linkedGame ? { gameId: linkedGame } : { fieldId: linkedField, date: linkedDate };
+    api('/public/status', { params: query }).then((d) => setGames(d.games)).catch(() => {});
+  }
+
   function submit(event) {
     event.preventDefault();
     if (busy) return;
@@ -210,7 +220,7 @@ export default function GameStatus() {
           </EmptyState>
         )}
         {games?.map((g) => (
-          <StatusResult key={g.game_id} game={g} />
+          <StatusResult key={g.game_id} game={g} onChanged={reloadQuietly} />
         ))}
       </div>
 

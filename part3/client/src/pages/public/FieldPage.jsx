@@ -4,11 +4,13 @@
 // Owner: Abhinav
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, CalendarX2, Clock, Layers, Map as MapIcon, Trees } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, CalendarX2, Clock, Layers, Map as MapIcon, Trees } from 'lucide-react';
 import { api } from '../../api.js';
-import { Board, BoardRow, BoroughBullet, FieldPhoto, Icon, MapLinks, SignBand } from '../../components/v2/index.js';
+import { Board, BoardRow, BoroughBullet, Button, FieldPhoto, Icon, MapLinks, SignBand } from '../../components/v2/index.js';
+import PopularTimes from '../../components/v2/PopularTimes.jsx';
+import { useAuth } from '../../auth/AuthContext.jsx';
 import MiniMap from '../../components/v2/map/MiniMap.jsx';
-import { formatDate, formatTime } from '../../format.js';
+import { formatRange } from '../../format.js';
 import { fieldMeta, fieldPhoto } from '../../lib/fieldPhotos.js';
 import { summarizeHours, todayHours } from '../../lib/hours.js';
 import { cn } from '../../lib/utils.js';
@@ -27,6 +29,7 @@ function Skeleton() {
 
 export default function FieldPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
@@ -76,7 +79,7 @@ export default function FieldPage() {
     );
   }
 
-  const { field, hours, closures, games } = data;
+  const { field, hours, closures, games, popular_times: popularTimes = [] } = data;
   const meta = fieldMeta(field.field_id);
   const photo = fieldPhoto(field.field_id);
   const today = todayHours(hours);
@@ -101,6 +104,11 @@ export default function FieldPage() {
           <SignBand as="h1" size="md" borough={field.borough} className="shadow-[0_18px_40px_-20px_var(--shadow)]">
             {field.name}
           </SignBand>
+          {user?.role === 'organizer' && (
+            <Button to={`/organizer/games/new?fieldId=${field.field_id}`} className="mt-4">
+              <Icon icon={CalendarPlus} tone="label" size="17px" />Book a game here
+            </Button>
+          )}
         </div>
       </div>
       {photo?.stock && <p className="mt-3 px-2 text-[13px] text-muted-foreground sm:px-6">No free photo of this field yet, so this is a stock photo of another pitch.</p>}
@@ -212,9 +220,7 @@ export default function FieldPage() {
                 {closures.map((c) => (
                   <li key={c.closure_id} className="rounded-md bg-warning-soft px-3 py-2.5 text-[14px] text-warning">
                     <span className="font-semibold">{c.reason}</span>
-                    <span className="block tnum">
-                      {formatDate(c.start_time)} {formatTime(c.start_time)} to {formatDate(c.end_time)} {formatTime(c.end_time)}
-                    </span>
+                    <span className="block tnum">{formatRange(c.start_time, c.end_time)}</span>
                   </li>
                 ))}
               </ul>
@@ -224,6 +230,16 @@ export default function FieldPage() {
           </section>
         </aside>
       </div>
+
+      {popularTimes.length > 0 && (
+        <section aria-labelledby="busy" className="mt-10">
+          <h2 id="busy" className={cn(H2, 'mb-1')}>When games are on here</h2>
+          <p className="mb-4 max-w-[68ch] text-[14px] text-muted-foreground">
+            Approved games at this field over the past year and the next 90 days, by weekday and hour.
+          </p>
+          <PopularTimes cells={popularTimes} caption={`Games at ${field.name} by weekday and hour`} />
+        </section>
+      )}
     </div>
   );
 }

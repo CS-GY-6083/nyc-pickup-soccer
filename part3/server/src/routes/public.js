@@ -14,6 +14,7 @@
 import { Router } from 'express';
 import { query } from '../db.js';
 import { HttpError } from '../lib/errors.js';
+import { POPULAR_TIMES_SQL } from '../lib/adminReports.js';
 import { FIELD_CLOSURES_SQL, FIELD_DETAIL_SQL, fieldFinderQuery } from '../lib/fields.js';
 import { UPCOMING, Where, gameListSql, gameSearchFilters } from '../lib/games.js';
 import { optionalId, requireDate, requireId } from '../lib/validate.js';
@@ -35,7 +36,8 @@ router.get('/fields', async (req, res) => {
 
 // GET /api/public/fields/6
 // The field with its coordinates, weekly opening hours, closures that
-// have not ended yet, and its upcoming games (soonest first).
+// have not ended yet, its upcoming games (soonest first), and when games
+// are booked there (popular_times: weekday x hour counts).
 router.get('/fields/:id', async (req, res) => {
   const id = requireId(req.params.id, 'Field');
   const { rows } = await query(FIELD_DETAIL_SQL, [id]);
@@ -43,11 +45,13 @@ router.get('/fields/:id', async (req, res) => {
   const { hours, ...field } = rows[0];
 
   const games = new Where().raw(UPCOMING).add('f.field_id = ?', id);
-  const [closures, upcoming] = await Promise.all([
+  const [closures, upcoming, popular] = await Promise.all([
     query(FIELD_CLOSURES_SQL, [id]),
     query(gameListSql(games, { viewerId: req.session.userId }), games.params),
+    // When games are booked here: the past year and the next 90 days.
+    query(POPULAR_TIMES_SQL, [null, null, id]),
   ]);
-  res.json({ field, hours, closures: closures.rows, games: upcoming.rows });
+  res.json({ field, hours, closures: closures.rows, games: upcoming.rows, popular_times: popular.rows });
 });
 
 // GET /api/public/games?borough=&q=&fieldId=&from=&to=&format=&skill=
