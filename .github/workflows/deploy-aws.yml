@@ -1,0 +1,123 @@
+name: Deploy to AWS ECS Express Mode
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "part3/client/**"
+      - "part3/server/**"
+      - "part3/Dockerfile"
+      - "part3/.dockerignore"
+      - ".github/workflows/deploy-aws.yml"
+
+concurrency:
+  group: aws-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION }}
+  ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+  ECS_SERVICE: ${{ vars.ECS_SERVICE }}
+  ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check required repository variables
+        shell: bash
+        env:
+          AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          ECS_EXECUTION_ROLE_ARN: ${{ vars.ECS_EXECUTION_ROLE_ARN }}
+          ECS_INFRASTRUCTURE_ROLE_ARN: ${{ vars.ECS_INFRASTRUCTURE_ROLE_ARN }}
+          APP_DATABASE_URL_SECRET_ARN: ${{ vars.APP_DATABASE_URL_SECRET_ARN }}
+          SESSION_SECRET_ARN: ${{ vars.SESSION_SECRET_ARN }}
+        run: |
+          missing=0
+          for name in AWS_REGION ECR_REPOSITORY ECS_SERVICE ECS_CLUSTER AWS_DEPLOY_ROLE_ARN ECS_EXECUTION_ROLE_ARN ECS_INFRASTRUCTURE_ROLE_ARN APP_DATABASE_URL_SECRET_ARN SESSION_SECRET_ARN; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions repository variable: $name"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: GitHubActionsECSDeployment
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push container image
+        id: image
+        uses: docker/build-push-action@v7
+        with:
+          context: ./part3
+          file: ./part3/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+            ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
+
+      - name: Deploy to ECS Express Mode
+        id: deploy
+        uses: aws-actions/amazon-ecs-deploy-express-service@v1
+        with:
+          service-name: ${{ env.ECS_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          image: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          execution-role-arn: ${{ vars.ECS_EXECUTION_ROLE_ARN }}
+          infrastructure-role-arn: ${{ vars.ECS_INFRASTRUCTURE_ROLE_ARN }}
+          container-port: 8080
+          cpu: "256"
+          memory: "512"
+          health-check-path: /api/health
+          min-task-count: 1
+          max-task-count: 2
+          auto-scaling-metric: AVERAGE_CPU
+          auto-scaling-target-value: 70
+          environment-variables: |
+            [
+              {"name":"NODE_ENV","value":"production"},
+              {"name":"HOST","value":"0.0.0.0"},
+              {"name":"PORT","value":"8080"},
+              {"name":"LOG_REQUESTS","value":"1"}
+            ]
+          secrets: |
+            [
+              {"name":"APP_DATABASE_URL","valueFrom":"${{ vars.APP_DATABASE_URL_SECRET_ARN }}"},
+              {"name":"SESSION_SECRET","valueFrom":"${{ vars.SESSION_SECRET_ARN }}"}
+            ]
+          tags: |
+            [
+              {"key":"Project","value":"nyc-pickup-soccer"},
+              {"key":"Environment","value":"production"},
+              {"key":"ManagedBy","value":"github-actions"}
+            ]
+
+      - name: Publish deployment summary
+        shell: bash
+        run: |
+          {
+            echo "## AWS deployment"
+            echo ""
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Image: \`${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${GITHUB_SHA}\`"
+            echo "- Service endpoint: ${{ steps.deploy.outputs.endpoint }}"
+            echo "- Service ARN: \`${{ steps.deploy.outputs['service-arn'] }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -4,7 +4,7 @@ CS-GY 6083, Fall 2026. Abhinav Sivakumar (as21153), Devansh Vikram (dv2482), Jas
 
 React (Vite) front end, Node/Express JSON API, PostgreSQL 17+. Who builds what, and when: [docs/WORK_PLAN.md](docs/WORK_PLAN.md). Latest status for the team: [docs/TEAM_UPDATE.md](docs/TEAM_UPDATE.md).
 
-Hand-in documents: [use cases and their queries](docs/USE_CASES.md), [every file](docs/FILES.md), [airline spec → our app](docs/SPEC_MAPPING.md), [schema and ER diagram](docs/SCHEMA.md), [who did what](docs/WHO_DID_WHAT.md), [evaluation](docs/EVALUATION.md), [demo script](docs/DEMO.md). Database backup: `db/backup.sh`.
+Hand-in documents: [use cases and their queries](docs/USE_CASES.md), [every file](docs/FILES.md), [airline spec → our app](docs/SPEC_MAPPING.md), [schema and ER diagram](docs/SCHEMA.md), [who did what](docs/WHO_DID_WHAT.md), [evaluation](docs/EVALUATION.md), [demo script](docs/DEMO.md). Database backup: `db/backup.sh`. AWS container and automatic deployment setup: [docs/AWS_DEPLOYMENT.md](docs/AWS_DEPLOYMENT.md).
 
 ## Run it locally
 

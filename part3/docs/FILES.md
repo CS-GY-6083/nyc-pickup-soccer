@@ -296,6 +296,7 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 | `docs/DEMO.md` | Step-by-step demo script: every use case with who to log in as, what to do and what to expect. |
 | `docs/WHO_DID_WHAT.md` | Who built which use cases and files, from the git and pull-request history. |
 | `docs/EVALUATION.md` | The evaluation: what went well, what was hard, known limitations and future work. |
+| `docs/AWS_DEPLOYMENT.md` | Step-by-step ECS Express Mode deployment guide: local container check, ECR, Secrets Manager, IAM/OIDC, GitHub variables, verification, optional RDS migration and cleanup. |
 
 ## Root files in `part3/`
 
@@ -305,6 +306,8 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 | `PRODUCT.md` | Product context (users, purpose, constraints) used as input for the UI design work. |
 | `package.json` | Root manifest used only for the Vercel deployment (project name and Node 22). |
 | `vercel.json` | Vercel deployment config: install and build commands, the API function, the daily session-pruning cron job, security headers (including the Content-Security-Policy) and URL rewrites. |
+| `Dockerfile` | Multi-stage AWS container build: compiles the React client, installs production-only Express dependencies, runs as the non-root Node user on port 8080 and checks `/api/health`. |
+| `.dockerignore` | Keeps secrets, dependencies, backups, tests, design sources and other non-runtime files out of the Docker build context. |
 | `.gitignore` | Keeps `.vercel` and `.env*` files out of git. |
 | `.vercelignore` | Files not uploaded to Vercel (dependencies, builds, local secrets, raw photo work files). |
 

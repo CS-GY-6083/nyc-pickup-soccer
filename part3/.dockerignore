@@ -1,0 +1,14 @@
+**/node_modules
+**/.env
+**/.env.*
+**/coverage
+**/*.log
+.vercel
+backup
+client/dist
+client/dist-proto
+client/prototype
+db
+design
+docs
+server/test
