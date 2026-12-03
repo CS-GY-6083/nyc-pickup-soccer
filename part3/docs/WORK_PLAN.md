@@ -66,7 +66,7 @@ Each member owns full vertical slices (SQL, API route and React page), so everyo
   - Organizer queries always filter `g.organizer_id = req.user.id`; another organizer's game id gives 404.
   - Player actions only touch `user_id = req.user.id`.
   - Organizers can use all four player pages, since they also play.
-- **Tests:** `npm test` in `server/` (217 tests: login, sessions, role guards, search, status, the field finder and field page, the admin use cases A1–A5, the player use cases U1–U6, the organizer use cases O1–O6, the database roles, delayed status, report ranges, errors, cross-site checks and health, the NYC Open Data field import, the rating rule and the date shift). The cross-platform launcher rebuilds only `nyc_fields_test`, so it works in VS Code PowerShell without touching development data. Each owner adds tests for the happy path, bad input, the wrong role, and someone else's data. Run `npm test` before every push.
+- **Tests:** `npm test` in `server/` (225 tests: login, sessions, role guards, search, status, the field finder and field page, the admin use cases A1–A5, the player use cases U1–U6, the organizer use cases O1–O6, the database roles, delayed status, report ranges, errors, cross-site checks and health, the NYC Open Data field import, the rating rule and the date shift). The cross-platform launcher rebuilds only `nyc_fields_test`, so it works in VS Code PowerShell without touching development data. Each owner adds tests for the happy path, bad input, the wrong role, and someone else's data. Run `npm test` before every push.
 - Docs: each owner writes their own section of `USE_CASES.md`.
 
 ## Hosting (Vercel + Neon)
