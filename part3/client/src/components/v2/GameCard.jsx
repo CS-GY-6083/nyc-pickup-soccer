@@ -11,7 +11,7 @@ import { TimeTiles } from './FlapTile.jsx';
 import Icon from './Icon.jsx';
 import { SpotsWord, StatusWords } from './BoardRow.jsx';
 
-export default function GameCard({ game, photo, action, headingLevel = 3, href = `#/games/${game.game_id}`, className, children }) {
+export default function GameCard({ game, photo, action, headingLevel = 3, href = `/status?gameId=${game.game_id}`, className, children }) {
   const H = `h${headingLevel}`;
   return (
     <article

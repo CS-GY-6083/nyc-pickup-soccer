@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Plus, Search, X } from 'lucide-react';
 import { api } from '../../api.js';
+import { forgetFields } from '../../lib/fields.js';
 import {
   BoroughBullet, BOROUGH_NAMES, Button, CARD, CONTROL, Icon, LABEL, Notice, Page, SectionHeading, SelectField, Skeleton, TextField,
 } from '../../components/v2/index.js';
@@ -120,6 +121,7 @@ function AddFieldForm({ onAdded, onCancel }) {
           hours: open.map(([d]) => ({ day: d, open: hours[d].open, close: hours[d].close })),
         },
       });
+      forgetFields(); // the shared field list now has a new field
       onAdded(data);
     } catch (e) {
       setError(e.message);

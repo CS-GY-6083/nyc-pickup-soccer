@@ -141,12 +141,11 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 |---|---|
 | `client/src/components/NavBar.jsx` | Site navigation: a top bar on wide screens and a bottom tab bar with an account sheet on phones, with login/logout links and the theme toggle. |
 | `client/src/components/Flash.jsx` | The success/error banner shown when an action returns to the home page, plus the `useGoHome()` hook and the inline `Message` component. |
+| `client/src/components/AppErrorBoundary.jsx` | Catches a crashed page and shows a message with Reload and Go to the start, instead of a blank screen; reloads once by itself when a page chunk is missing after a redeploy. |
+| `client/src/components/RouteFocus.jsx` | On in-app navigation, scrolls to the top and moves focus to the new page's heading, like a full page load. |
 | `client/src/components/UseCaseMenu.jsx` | Grid of links to a role's use cases, shown on each home page. |
 | `client/src/components/MonthlyBarChart.jsx` | Month-by-month bar chart (Recharts) with the same numbers in a table, used by the U6, O6 and A5 reports. |
 | `client/src/components/ThemeToggle.jsx` | Light / system / dark theme switch in the navigation. |
-| `client/src/components/GameSearchForm.jsx` | Older game search form (borough, field, one day or date range, format, level) that no page imports any more. |
-| `client/src/components/GameTable.jsx` | Older table of games returned by `gameListSql()` that no page imports any more. |
-| `client/src/components/StatusBadge.jsx` | Older coloured label for a game's state, used only by `GameTable.jsx`. |
 
 ## `client/src/components/v2/`: shared UI components
 
@@ -161,6 +160,9 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 | `client/src/components/v2/gameState.js` | Status words, icons and tones for each `game_state`, plus helpers for spots left, the delayed flag and the viewer's own sign-up. |
 | `client/src/components/v2/MyStatus.jsx` | Small "You're in" / "You left" pill for the logged-in viewer's own sign-up on a game. |
 | `client/src/components/v2/DelayedTag.jsx` | "Delayed" pill for a game the organizer marked delayed (O3). |
+| `client/src/components/v2/BookingPill.jsx` | A field booking's state as a coloured pill (pending, approved, rejected, withdrawn), used by admin All games and organizer Hosted games. |
+| `client/src/components/v2/ConfirmAction.jsx` | A button that asks before it acts, in place (no browser dialog): Leave, Complete and Call off. |
+| `client/src/components/v2/DataTable.jsx` | The card-style data table used by every report, with right-aligned number columns. |
 | `client/src/components/v2/JoinButton.jsx` | Join / Joined toggle button, used on the U3 search page. |
 | `client/src/components/v2/LiveDot.jsx` | Pulsing dot for a game that is in play. |
 | `client/src/components/v2/BoroughBullet.jsx` | Coloured borough disc with a two-letter code (MN, BK, QN, BX, SI). |
@@ -170,7 +172,7 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 | `client/src/components/v2/PhotoCredit.jsx` | Credit line for a field photo (author, licence, link to the source on Wikimedia Commons). |
 | `client/src/components/v2/MapLinks.jsx` | A field's address with Google Maps and OpenStreetMap links and a copy-address button. |
 | `client/src/components/v2/Icon.jsx` | Wrapper for lucide icons that matches the stroke width to the surrounding text and handles accessible labels. |
-| `client/src/components/v2/IconSwap.jsx` | Animated swap between two icons (instant when the user prefers reduced motion). |
+| `client/src/components/v2/IconSwap.jsx` | Animated swap between two icons, a CSS animation (instant when the user prefers reduced motion). |
 | `client/src/components/v2/Scroller.jsx` | Horizontal scroller whose ends fade while there is more to scroll. |
 | `client/src/components/v2/StatTile.jsx` | One number with its label, used on the admin home page and the report pages. |
 | `client/src/components/v2/Skyline.jsx` | Hand-drawn NYC skyline SVG with each landmark named for screen readers, used on the home page, the goodbye page and the footer. |
@@ -189,6 +191,7 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 
 | File | What it is |
 |---|---|
+| `client/src/lib/fields.js` | `loadFields()`: the list of every field, fetched once and shared by the pages with a field filter or picker for five minutes; `forgetFields()` after an admin adds a field. |
 | `client/src/lib/utils.js` | `cn()`, which joins Tailwind class names and lets later ones override earlier conflicting ones. |
 | `client/src/lib/theme.js` | `useTheme()` and `setTheme()`, which save the light/dark/system choice in the browser and apply it to the page. |
 | `client/src/lib/useResolvedTheme.js` | Hook that returns `light` or `dark` after resolving `system` against the operating system setting (used by the maps). |
@@ -214,7 +217,6 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 
 | File | What it is |
 |---|---|
-| `client/src/pages/ComingSoon.jsx` | Generic placeholder retained for a future route; no current route uses it. |
 | `client/src/pages/NotFound.jsx` | Page shown for any address the app does not know. |
 
 ## `client/src/pages/public/`

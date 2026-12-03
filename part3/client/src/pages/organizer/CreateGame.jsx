@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CalendarPlus, Clock3 } from 'lucide-react';
 import { api } from '../../api.js';
+import { loadFields } from '../../lib/fields.js';
 import {
   Button, CARD, EmptyState, FieldOptions, Icon, Notice, Page, SelectField,
   Skeleton, TextField, gameState,
@@ -57,7 +58,7 @@ export default function CreateGame() {
   }, []);
 
   useEffect(() => {
-    api('/public/fields').then((data) => setFields(data.fields)).catch((err) => setError(err.message));
+    loadFields().then((data) => setFields(data.fields)).catch((err) => setError(err.message));
     loadGames();
   }, [loadGames]);
 

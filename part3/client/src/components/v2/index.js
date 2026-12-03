@@ -25,3 +25,6 @@ export {
 export { BOROUGHS, BOROUGH_NAMES, boroughInfo } from './boroughs.js';
 export { GAME_STATES, gameState, capacity, delayInfo, isUpcoming, myStatus, myStatusText } from './gameState.js';
 export { default as DelayedTag } from './DelayedTag.jsx';
+export { default as BookingPill } from './BookingPill.jsx';
+export { default as ConfirmAction } from './ConfirmAction.jsx';
+export { default as DataTable, Cell } from './DataTable.jsx';

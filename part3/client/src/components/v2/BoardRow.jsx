@@ -67,8 +67,9 @@ export function SpotsWord({ game, size = 'md' }) {
   }
   const c = capacity(game);
   return (
-    <FlapWord size={size} className={FLAP_TONE[c.tone]} aria-label={c.spoken}>
+    <FlapWord size={size} className={FLAP_TONE[c.tone]}>
       <span aria-hidden="true">{c.word}</span>
+      <span className="sr-only">{c.spoken}</span>
     </FlapWord>
   );
 }
@@ -93,7 +94,7 @@ export default function BoardRow({
   photo,
   size = 'md',
   action,
-  href = `#/games/${game.game_id}`,
+  href = `/status?gameId=${game.game_id}`,
   stackAction = false,
   linkComponent,
   className,

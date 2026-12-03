@@ -1,7 +1,7 @@
 // O6. Organizer sign-up report for the past year, past month, or a custom range.
 // Owner: Jason
 import { useEffect, useState } from 'react';
-import { BarChart3 } from 'lucide-react';
+import { BarChart3, Percent, UserCheck, UserPlus } from 'lucide-react';
 import { api } from '../../api.js';
 import MonthlyBarChart from '../../components/MonthlyBarChart.jsx';
 import { Button, CARD, Icon, Notice, Page, Segmented, Skeleton, StatTile, TextField } from '../../components/v2/index.js';
@@ -68,11 +68,21 @@ export default function OrganizerReports() {
       {report && (
         <>
           <p className="mb-4 text-[14px] text-muted-foreground tnum">{formatDate(report.from)} through {formatDate(report.to)}, inclusive</p>
-          <div className="mb-8 grid gap-4 sm:grid-cols-2">
-            <StatTile label="Sign-ups made" value={report.total_signups} />
-            <StatTile label="Still registered" value={report.still_registered} />
-          </div>
-          <MonthlyBarChart data={report.months.map((row) => ({ month: row.month, value: row.signups }))} valueLabel="Sign-ups" />
+          <dl className="mb-8 grid gap-4 sm:grid-cols-3">
+            <StatTile label="Sign-ups made" value={report.total_signups} icon={UserPlus} note="Every join in the period" />
+            <StatTile label="Still registered" value={report.still_registered} icon={UserCheck} note="Didn't leave their game" />
+            <StatTile
+              label="Kept their spot"
+              value={report.total_signups > 0 ? `${Math.round((100 * report.still_registered) / report.total_signups)}%` : '–'}
+              icon={Percent}
+              note="Still registered ÷ sign-ups"
+            />
+          </dl>
+          <MonthlyBarChart
+            data={report.months.map((row) => ({ month: row.month, value: row.signups, still: row.still_registered }))}
+            valueLabel="Sign-ups"
+            columns={[{ key: 'still', label: 'Still registered' }]}
+          />
         </>
       )}
     </Page>

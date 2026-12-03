@@ -1,7 +1,7 @@
 // O5. Frequent players in the last year and their games with this organizer.
 // Owner: Jason
 import { useEffect, useState } from 'react';
-import { ChevronDown, Trophy } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { api } from '../../api.js';
 import { Button, EmptyState, Icon, Notice, Page, Skeleton, gameState } from '../../components/v2/index.js';
 import { formatDate } from '../../format.js';
@@ -48,7 +48,7 @@ export default function FrequentPlayers() {
     <Page title="Frequent players" lede="Players ranked by completed games they played with you during the past year.">
       {error && <Notice type="error">{error}</Notice>}
       {!players && !error && <Skeleton rows={4} label="Loading frequent players" />}
-      {players?.length === 0 && <EmptyState title="No completed games in the past year."><Icon icon={Trophy} tone="label" size="20px" /></EmptyState>}
+      {players?.length === 0 && <EmptyState title="No completed games in the past year." action={<Button to="/organizer/games">Your hosted games</Button>}>Players appear here once games you host are marked completed.</EmptyState>}
       {players?.length > 0 && <ol className="divide-y divide-line-soft overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--lift)] dark:bg-surface-2">{players.map((player) => <PlayerRow key={player.user_id} player={player} />)}</ol>}
     </Page>
   );

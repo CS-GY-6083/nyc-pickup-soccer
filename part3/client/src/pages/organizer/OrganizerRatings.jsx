@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Star } from 'lucide-react';
 import { api } from '../../api.js';
-import { EmptyState, Icon, Notice, Page, Skeleton } from '../../components/v2/index.js';
+import { Button, EmptyState, Icon, Notice, Page, Skeleton } from '../../components/v2/index.js';
 import { formatDate } from '../../format.js';
 
 function Stars({ value }) {
@@ -22,7 +22,7 @@ export default function OrganizerRatings() {
     <Page title="Game ratings" lede="Average scores and every player comment for games you hosted.">
       {error && <Notice type="error">{error}</Notice>}
       {!games && !error && <Skeleton rows={4} label="Loading ratings" />}
-      {games?.length === 0 && <EmptyState title="No hosted games yet." />}
+      {games?.length === 0 && <EmptyState title="No hosted games yet." action={<Button to="/organizer/games/new">Create a game</Button>}>Ratings appear here after players rate the games you host.</EmptyState>}
       {games?.length > 0 && (
         <div className="space-y-4">
           {games.map((game) => (

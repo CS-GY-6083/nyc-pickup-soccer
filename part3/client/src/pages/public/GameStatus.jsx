@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, Search } from 'lucide-react';
 import { api } from '../../api.js';
+import { loadFields } from '../../lib/fields.js';
 import {
   FieldOptions, Board, BoardRow, Button, CARD, DelayedTag, EmptyState, GAME_STATES, Icon, LABEL, LiveDot, MyStatus, Notice, Page,
   SectionHeading, Segmented, SelectField, Skeleton, TextField, delayInfo, gameState, myStatus,
@@ -111,7 +112,7 @@ export default function GameStatus() {
   const [refresh, setRefresh] = useState(0); // re-runs the same lookup on a repeat submit
 
   useEffect(() => {
-    api('/public/fields')
+    loadFields()
       .then((d) => setFields(d.fields))
       .catch((e) => setError(e.message));
   }, []);

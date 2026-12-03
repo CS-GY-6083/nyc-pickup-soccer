@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { CalendarX2, TriangleAlert } from 'lucide-react';
 import { api } from '../../api.js';
+import { loadFields } from '../../lib/fields.js';
 import {
   FieldOptions, Board, BoardRow, BoroughBullet, Button, CARD, EmptyState, Icon, Notice, Page, SectionHeading, Segmented, SelectField, Skeleton, TextField,
 } from '../../components/v2/index.js';
@@ -136,7 +137,7 @@ export default function AdminClosures() {
   }, []);
 
   useEffect(() => {
-    api('/public/fields')
+    loadFields()
       .then((d) => setFields(d.fields))
       .catch((e) => setError(e.message));
   }, []);

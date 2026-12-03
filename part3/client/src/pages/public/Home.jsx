@@ -5,10 +5,10 @@
 // Owner: Abhinav
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { motion, useReducedMotion } from 'motion/react';
 import { Map as MapIcon, RotateCcw, Search } from 'lucide-react';
 import { api } from '../../api.js';
-import { homePath, useAuth } from '../../auth/AuthContext.jsx';
+import { loadFields } from '../../lib/fields.js';
+import { useAuth } from '../../auth/AuthContext.jsx';
 import {
   Board, BoardRow, BoroughBullet, BOROUGH_NAMES, Button, EmptyState, FieldPhoto, Icon, LABEL, CONTROL, Notice, Scroller,
   SectionHeading, Segmented, SelectField, SignBand, Skeleton, Skyline, usePageTitle,
@@ -203,7 +203,6 @@ function FieldStrip({ fields }) {
 export default function Home() {
   usePageTitle('Find a game');
   const { user } = useAuth();
-  const calm = useReducedMotion();
   const [params, setParams] = useSearchParams();
   const filters = fromParams(params);
   const key = params.toString();
@@ -249,7 +248,7 @@ export default function Home() {
   }, [key]);
 
   useEffect(() => {
-    api('/public/fields')
+    loadFields()
       .then((d) => setFields(d.fields))
       .catch(() => setFields([]));
   }, []);
@@ -273,15 +272,9 @@ export default function Home() {
     .sort((a, b) => String(a.next_kickoff).localeCompare(String(b.next_kickoff)))
     .slice(0, 12);
   const [next, ...rest] = games ?? [];
-  const rowMotion = (i) =>
-    calm
-      ? {}
-      : {
-          initial: { opacity: 0, rotateX: -70 },
-          animate: { opacity: 1, rotateX: 0 },
-          transition: { delay: 0.03 + Math.min(i, 10) * 0.035, duration: 0.4, ease: [0.22, 1, 0.36, 1] },
-          style: { transformPerspective: 900, transformOrigin: '50% 0%' },
-        };
+  // Rows flip down one after another like a departures board (CSS
+  // animation `board-flip-in` in styles/craft.css; off under reduced motion).
+  const rowMotion = (i) => ({ className: 'board-flip-in', style: { '--flip-delay': `${30 + Math.min(i, 10) * 35}ms` } });
   const statusHref = (g) => `/status?gameId=${g.game_id}`;
 
   return (
@@ -346,11 +339,17 @@ export default function Home() {
           <p className="-mt-2 mb-4 text-[14px] text-muted-foreground">
             {user ? (
               <>
-                To join a game, go to{' '}
-                <Link to={user.role === 'admin' ? homePath(user.role) : '/player/search'} className="font-semibold text-accent-ink underline-offset-4 hover:underline">
-                  {user.role === 'admin' ? 'your home page' : 'Find & join games'}
-                </Link>
-                .
+                {user.role === 'admin' ? (
+                  'Open any game to see its status and who is playing.'
+                ) : (
+                  <>
+                    Open a game to see its details and join it, or go to{' '}
+                    <Link to="/player/search" className="font-semibold text-accent-ink underline-offset-4 hover:underline">
+                      Find & join games
+                    </Link>
+                    .
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -388,12 +387,12 @@ export default function Home() {
               Next kick-off
             </SignBand>
             <Board label="Next kick-off" columns={false}>
-              <BoardRow as={motion.li} {...rowMotion(0)} size="lg" game={next} photo={fieldPhoto(next.field_id)} href={statusHref(next)} linkComponent={Link} />
+              <BoardRow {...rowMotion(0)} size="lg" game={next} photo={fieldPhoto(next.field_id)} href={statusHref(next)} linkComponent={Link} />
             </Board>
             {rest.length > 0 && (
               <Board label="More upcoming games" className="mt-3">
                 {rest.map((g, i) => (
-                  <BoardRow key={g.game_id} as={motion.li} {...rowMotion(i + 1)} game={g} photo={fieldPhoto(g.field_id)} href={statusHref(g)} linkComponent={Link} />
+                  <BoardRow key={g.game_id} {...rowMotion(i + 1)} game={g} photo={fieldPhoto(g.field_id)} href={statusHref(g)} linkComponent={Link} />
                 ))}
               </Board>
             )}

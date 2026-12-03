@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { LogOut, RotateCcw, Search } from 'lucide-react';
 import { api } from '../../api.js';
-import { Board, BoardRow, Button, EmptyState, FieldOptions, Icon, Notice, Page, SelectField, Segmented, Skeleton, TextField } from '../../components/v2/index.js';
+import { loadFields } from '../../lib/fields.js';
+import { Board, BoardRow, Button, ConfirmAction, EmptyState, FieldOptions, Icon, Notice, Page, SelectField, Segmented, Skeleton, TextField } from '../../components/v2/index.js';
 import { BOROUGHS } from '../../constants.js';
 import { fieldPhoto } from '../../lib/fieldPhotos.js';
 
@@ -23,7 +24,7 @@ export default function PlayerGames() {
   const rangeError = form.from && form.to && form.from > form.to ? 'The start date must be on or before the end date.' : '';
 
   useEffect(() => {
-    api('/public/fields').then((data) => setFields(data.fields)).catch(() => {});
+    loadFields().then((data) => setFields(data.fields)).catch(() => {});
   }, []);
 
   const load = useCallback(() => {
@@ -118,10 +119,17 @@ export default function PlayerGames() {
                 action = game.leave_closed ? (
                   <Button variant="secondary" size="sm" disabled title="Leaving closes 24 hours before kick-off">Leave closed</Button>
                 ) : (
-                  <Button variant="danger" size="sm" disabled={busyGame === game.game_id} onClick={() => leave(game.game_id)}>
+                  <ConfirmAction
+                    prompt={`Leave game #${game.game_id}? Your spot opens for someone else.`}
+                    confirmLabel="Yes, leave"
+                    cancelLabel="Stay in"
+                    onConfirm={() => leave(game.game_id)}
+                    busy={busyGame === game.game_id}
+                    busyLabel="Leaving…"
+                  >
                     <Icon icon={LogOut} tone="label" size="16px" />
-                    {busyGame === game.game_id ? 'Leaving…' : 'Leave'}
-                  </Button>
+                    Leave
+                  </ConfirmAction>
                 );
               }
               return (
@@ -129,7 +137,7 @@ export default function PlayerGames() {
                   key={game.game_id}
                   game={game}
                   photo={fieldPhoto(game.field_id)}
-                  href={`/fields/${game.field_id}`}
+                  href={`/status?gameId=${game.game_id}`}
                   linkComponent={Link}
                   action={action}
                 />
