@@ -289,4 +289,15 @@ describe('U1/U3. My games and overlapping games', () => {
     created.registrations.push([next, USERS.player.id]);
     assert.equal(joined.status, 201, JSON.stringify(joined.data));
   });
+
+  test("an overlapping game that can't be joined anyway gives its own reason, not the clash", async () => {
+    const mine = await makeGame({ start: '2026-12-03 18:00', end: '2026-12-03 20:00', players: [USERS.player.id], bookingStatus: 'pending' });
+    created.registrations.push([mine, USERS.player.id]);
+    const calledOff = await makeGame({ start: '2026-12-03 19:00', end: '2026-12-03 21:00', bookingStatus: 'pending' });
+    await query("UPDATE PickupGame SET status = 'cancelled' WHERE game_id = $1", [calledOff]);
+    const res = await player.post(`/player/games/${calledOff}/join`);
+    assert.equal(res.status, 409);
+    assert.doesNotMatch(res.data.error, /already playing/);
+    assert.match(res.data.error, /called off/i);
+  });
 });

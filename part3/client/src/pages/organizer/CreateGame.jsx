@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { CalendarPlus, Clock3 } from 'lucide-react';
 import { api } from '../../api.js';
-import { loadFields } from '../../lib/fields.js';
+import { forgetFields, loadFields } from '../../lib/fields.js';
 import {
   Button, CARD, EmptyState, FieldOptions, Icon, Notice, Page, SelectField,
   Skeleton, TextField, gameState,
@@ -104,6 +104,7 @@ export default function CreateGame() {
           maxPlayers: form.maxPlayers,
         },
       });
+      forgetFields(); // field lists elsewhere show game counts
       setSuccess(data.message);
       setForm((old) => ({ ...old, start: '', end: '' }));
       setGames(null);

@@ -3,7 +3,7 @@
 // it to your calendar, or copy a link to share.
 //
 //   <GameActions game={game} onChanged={reload} />
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { CalendarPlus, Check, Link2, LogIn, LogOut } from 'lucide-react';
 import { api } from '../../api.js';
@@ -44,6 +44,12 @@ export default function GameActions({ game, onChanged }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const [copied, setCopied] = useState(false);
+  const messageRef = useRef(null);
+  // After Join or Leave the button that was pressed is replaced, so move
+  // focus to the result message (keyboard and screen-reader users).
+  useEffect(() => {
+    if (message) messageRef.current?.focus();
+  }, [message]);
   const upcoming = isUpcoming(game) && game.game_state !== 'in_progress';
   const canPlay = user && PLAYS.includes(user.role);
   const inGame = game.my_registration === 'registered';
@@ -126,7 +132,11 @@ export default function GameActions({ game, onChanged }) {
           {copied ? 'Link copied' : 'Copy link'}
         </Button>
       </div>
-      {message && <Notice type={message.type} onDismiss={() => setMessage(null)}>{message.text}</Notice>}
+      {message && (
+        <div ref={messageRef} tabIndex={-1} className="outline-none">
+          <Notice type={message.type} onDismiss={() => setMessage(null)}>{message.text}</Notice>
+        </div>
+      )}
       {upcoming && user?.role === 'admin' && (
         <p className="text-[13px] text-muted-foreground">
           Admins review bookings; players join from here. <Link to="/admin/games" className="font-semibold text-accent-ink">All games</Link>

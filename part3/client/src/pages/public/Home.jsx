@@ -7,7 +7,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Map as MapIcon, RotateCcw, Search } from 'lucide-react';
 import { api } from '../../api.js';
-import { loadFields } from '../../lib/fields.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import {
   Board, BoardRow, BoroughBullet, BOROUGH_NAMES, Button, EmptyState, FieldPhoto, Icon, LABEL, CONTROL, Notice, Scroller,
@@ -248,7 +247,9 @@ export default function Home() {
   }, [key]);
 
   useEffect(() => {
-    loadFields()
+    // Not the shared cache: Home shows each field's upcoming-game count,
+    // which changes whenever a game is created, approved or called off.
+    api('/public/fields')
       .then((d) => setFields(d.fields))
       .catch(() => setFields([]));
   }, []);
