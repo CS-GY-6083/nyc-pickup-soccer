@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { CalendarDays, CheckCircle2, Clock3, ListChecks, Users } from 'lucide-react';
 import { api } from '../../api.js';
 import MonthlyBarChart from '../../components/MonthlyBarChart.jsx';
-import { Button, Notice, Page, Segmented, Skeleton, StatTile, TextField } from '../../components/v2/index.js';
+import { Button, Cell, DataTable, Notice, Page, Segmented, Skeleton, StatTile, TextField } from '../../components/v2/index.js';
 import { formatDate, todayInNewYork } from '../../format.js';
 
 function shiftDate(iso, { months = 0, years = 0 }) {
@@ -15,22 +15,6 @@ function shiftDate(iso, { months = 0, years = 0 }) {
   const date = new Date(Date.UTC(targetYear, targetMonth, Math.min(day, lastDay)));
   return date.toISOString().slice(0, 10);
 }
-
-function Table({ caption, headers, rows, render }) {
-  return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-[var(--lift)] dark:bg-surface-2">
-      <table className="w-full border-collapse text-left text-[14px]">
-        <caption className="sr-only">{caption}</caption>
-        <thead className="bg-surface-2 text-[12px] tracking-wide text-muted-foreground uppercase dark:bg-surface-3">
-          <tr>{headers.map((header) => <th key={header} scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">{header}</th>)}</tr>
-        </thead>
-        <tbody className="divide-y divide-line-soft">{rows.map(render)}</tbody>
-      </table>
-    </div>
-  );
-}
-
-const Cell = ({ children, strong = false }) => <td className={`px-4 py-3 whitespace-nowrap ${strong ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>{children}</td>;
 
 export default function AdminReports() {
   const today = todayInNewYork();
@@ -95,13 +79,15 @@ export default function AdminReports() {
             <dl className="grid gap-3 sm:grid-cols-2">
               <StatTile
                 label="Past month field usage"
-                value={`${report.comparison.last_month_usage_hours} h`}
+                value={report.comparison.last_month_usage_hours}
+                unit="h"
                 icon={Clock3}
                 note={`${report.comparison.last_month_bookings} booking requests`}
               />
               <StatTile
                 label="Past year field usage"
-                value={`${report.comparison.last_year_usage_hours} h`}
+                value={report.comparison.last_year_usage_hours}
+                unit="h"
                 icon={Clock3}
                 note={`${report.comparison.last_year_bookings} booking requests`}
               />
@@ -109,7 +95,7 @@ export default function AdminReports() {
           </section>
 
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <StatTile label="Field usage" value={`${report.summary.field_usage_hours} h`} icon={Clock3} note="Approved, non-cancelled bookings" />
+            <StatTile label="Field usage" value={report.summary.field_usage_hours} unit="h" icon={Clock3} note="Approved, non-cancelled bookings" />
             <StatTile label="Bookings" value={report.summary.bookings} icon={CalendarDays} note="All booking requests" />
             <StatTile label="Approved" value={report.summary.approved_bookings} icon={CheckCircle2} note="Field bookings approved" />
             <StatTile label="Pending" value={report.summary.pending_bookings} icon={ListChecks} note="Still waiting for review" />
@@ -123,7 +109,7 @@ export default function AdminReports() {
 
           <section aria-labelledby="borough-report">
             <h2 id="borough-report" className="mb-4 font-display text-[24px] font-bold">Activity by borough</h2>
-            <Table
+            <DataTable
               caption="Game activity by borough"
               headers={['Borough', 'Fields', 'Games', 'Completed', 'Upcoming', 'Sign-ups', 'Usage hours']}
               rows={report.boroughs}
@@ -139,7 +125,7 @@ export default function AdminReports() {
           <div className="grid gap-8 lg:grid-cols-2">
             <section aria-labelledby="format-report">
               <h2 id="format-report" className="mb-4 font-display text-[24px] font-bold">By format</h2>
-              <Table
+              <DataTable
                 caption="Games by format"
                 headers={['Format', 'Games', 'Avg. spots taken']}
                 rows={report.formats}
@@ -148,7 +134,7 @@ export default function AdminReports() {
             </section>
             <section aria-labelledby="skill-report">
               <h2 id="skill-report" className="mb-4 font-display text-[24px] font-bold">By skill level</h2>
-              <Table
+              <DataTable
                 caption="Games by skill level"
                 headers={['Level', 'Games', 'Avg. spots taken']}
                 rows={report.skill_levels}
@@ -162,7 +148,7 @@ export default function AdminReports() {
             {report.active_players.length === 0 ? (
               <Notice>No completed games with registered players fall in this period.</Notice>
             ) : (
-              <Table
+              <DataTable
                 caption="Most active players"
                 headers={['Rank', 'Player', 'Games played', 'Last game']}
                 rows={report.active_players}

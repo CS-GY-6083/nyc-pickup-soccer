@@ -7,7 +7,7 @@ import MonthlyBarChart from '../../components/MonthlyBarChart.jsx';
 import {
   Button, Notice, Page, Segmented, Skeleton, StatTile, TextField,
 } from '../../components/v2/index.js';
-import { formatDate, formatMonth, todayInNewYork } from '../../format.js';
+import { formatDate, todayInNewYork } from '../../format.js';
 
 function shiftYear(iso) {
   const [year, month, day] = iso.split('-').map(Number);
@@ -72,7 +72,7 @@ export default function PlayerActivity() {
           </p>
           <dl className="grid gap-3 sm:grid-cols-3">
             <StatTile label="Games played" value={report.summary.games_played} icon={BarChart3} />
-            <StatTile label="Hours played" value={`${report.summary.hours_played} h`} icon={Clock3} />
+            <StatTile label="Hours played" value={report.summary.hours_played} unit="h" icon={Clock3} />
             <StatTile label="Fields visited" value={report.summary.fields_visited} icon={MapPin} />
           </dl>
 
@@ -82,20 +82,10 @@ export default function PlayerActivity() {
               {period === 'year' ? 'The most recent six calendar months.' : 'Every month in your selected range.'}
             </p>
             <MonthlyBarChart
-              data={report.months.map((row) => ({ month: row.month, value: row.games_played }))}
+              data={report.months.map((row) => ({ month: row.month, value: row.games_played, hours: row.hours_played }))}
               valueLabel="Games played"
+              columns={[{ key: 'hours', label: 'Hours played' }]}
             />
-            <div className="table-wrap mt-4">
-              <table className="compact">
-                <caption>Hours played by month</caption>
-                <thead><tr><th scope="col">Month</th><th scope="col" className="num">Hours played</th></tr></thead>
-                <tbody>
-                  {report.months.map((row) => (
-                    <tr key={row.month}><td>{formatMonth(row.month)}</td><td className="num">{row.hours_played}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           </section>
         </div>
       )}

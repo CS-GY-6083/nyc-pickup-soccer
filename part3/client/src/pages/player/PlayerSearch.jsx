@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { RotateCcw, Search } from 'lucide-react';
 import { api } from '../../api.js';
+import { loadFields } from '../../lib/fields.js';
 import { Board, BoardRow, Button, EmptyState, FieldOptions, Icon, JoinButton, Notice, Page, SelectField, Skeleton, TextField } from '../../components/v2/index.js';
 import { BOROUGHS, FORMATS, SKILL_LEVELS } from '../../constants.js';
 import { fieldPhoto } from '../../lib/fieldPhotos.js';
@@ -21,7 +22,7 @@ export default function PlayerSearch() {
   const rangeError = form.from && form.to && form.from > form.to ? 'The start date must be on or before the end date.' : '';
 
   useEffect(() => {
-    api('/public/fields').then((data) => setFields(data.fields)).catch(() => {});
+    loadFields().then((data) => setFields(data.fields)).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -120,7 +121,7 @@ export default function PlayerSearch() {
                   key={game.game_id}
                   game={game}
                   photo={fieldPhoto(game.field_id)}
-                  href={`/fields/${game.field_id}`}
+                  href={`/status?gameId=${game.game_id}`}
                   linkComponent={Link}
                   action={action}
                 />

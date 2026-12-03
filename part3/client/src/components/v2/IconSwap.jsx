@@ -1,30 +1,19 @@
-// Blurred icon swap: the old icon fades out with blur(4px) + scale(.9) while
-// the new one fades in (Motion AnimatePresence, 180 ms). Instant under
-// prefers-reduced-motion.
+// Blurred icon swap: when `swapKey` changes, the new icon fades in from
+// blur(4px) + scale(.9) over 180 ms (CSS animation `icon-swap-in` in
+// styles/craft.css; instant under prefers-reduced-motion).
 //   <IconSwap swapKey={joined ? 'on' : 'off'}>{joined ? <Icon icon={Check}/> : <Icon icon={Plus}/>}</IconSwap>
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useRef } from 'react';
 import { cn } from '@/lib/utils.js';
 
-const HIDDEN = { opacity: 0, scale: 0.9, filter: 'blur(4px)' };
-const SHOWN = { opacity: 1, scale: 1, filter: 'blur(0px)' };
-
 export default function IconSwap({ swapKey, children, className }) {
-  const calm = useReducedMotion();
-  const transition = calm ? { duration: 0 } : { duration: 0.18, ease: [0.22, 1, 0.36, 1] };
+  // No animation on the first render, only when the icon actually changes.
+  const firstKey = useRef(swapKey);
+  const animate = swapKey !== firstKey.current;
   return (
-    <span className={cn('relative inline-grid place-items-center [&>*]:[grid-area:1/1]', className)}>
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.span
-          key={swapKey}
-          className="inline-grid place-items-center"
-          initial={calm ? false : HIDDEN}
-          animate={SHOWN}
-          exit={calm ? { opacity: 0, transition: { duration: 0 } } : HIDDEN}
-          transition={transition}
-        >
-          {children}
-        </motion.span>
-      </AnimatePresence>
+    <span className={cn('relative inline-grid place-items-center', className)}>
+      <span key={swapKey} className={cn('inline-grid place-items-center', animate && 'icon-swap-in')}>
+        {children}
+      </span>
     </span>
   );
 }

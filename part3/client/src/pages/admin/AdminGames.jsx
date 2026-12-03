@@ -6,8 +6,9 @@ import { useEffect, useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ChevronDown, RotateCcw, Search } from 'lucide-react';
 import { api } from '../../api.js';
+import { loadFields } from '../../lib/fields.js';
 import {
-  FieldOptions, BoroughBullet, Button, CARD, EmptyState, Icon, Notice, Page, SelectField, Skeleton, StatusWords, TextField,
+  BookingPill, FieldOptions, BoroughBullet, Button, CARD, EmptyState, Icon, Notice, Page, SelectField, Skeleton, StatusWords, TextField,
 } from '../../components/v2/index.js';
 import { BOROUGHS } from '../../constants.js';
 import { formatDate, formatTime } from '../../format.js';
@@ -15,17 +16,6 @@ import { cn } from '../../lib/utils.js';
 
 const FILTERS = ['gameId', 'borough', 'fieldId', 'from', 'to', 'booking', 'game'];
 
-const BOOKING = {
-  pending: { label: 'Booking pending', className: 'bg-warning-soft text-warning' },
-  approved: { label: 'Booking approved', className: 'bg-primary-soft text-accent-ink' },
-  rejected: { label: 'Booking rejected', className: 'bg-destructive-soft text-destructive' },
-  cancelled: { label: 'Booking withdrawn', className: 'bg-surface-2 text-muted-foreground dark:bg-surface-3' },
-};
-
-export function BookingPill({ status }) {
-  const b = BOOKING[status] ?? { label: status, className: 'bg-surface-2' };
-  return <span className={cn('inline-flex h-7 w-fit items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap', b.className)}>{b.label}</span>;
-}
 
 function readFilters(params) {
   return Object.fromEntries(FILTERS.map((k) => [k, params.get(k) ?? '']));
@@ -143,7 +133,7 @@ export default function AdminGames() {
   const rangeError = form.from && form.to && form.from > form.to ? 'The start date must be on or before the end date.' : '';
 
   useEffect(() => {
-    api('/public/fields')
+    loadFields()
       .then((d) => setFields(d.fields))
       .catch(() => {});
   }, []);

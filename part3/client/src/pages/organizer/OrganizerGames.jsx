@@ -1,11 +1,12 @@
 // O1. The logged-in organizer's hosted games and each game's roster.
 // Owner: Jason
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ChevronDown, RotateCcw, Search } from 'lucide-react';
 import { api } from '../../api.js';
+import { loadFields } from '../../lib/fields.js';
 import {
-  BoroughBullet, Button, CARD, DelayedTag, EmptyState, FieldOptions, Icon, Notice, Page,
+  BookingPill, BoroughBullet, Button, CARD, ConfirmAction, DelayedTag, EmptyState, FieldOptions, Icon, Notice, Page,
   SelectField, Skeleton, StatusWords, TextField, delayInfo,
 } from '../../components/v2/index.js';
 import { BOROUGHS } from '../../constants.js';
@@ -60,14 +61,13 @@ function HostedGame({ game, onChanged }) {
   const [note, setNote] = useState('');
 
   async function changeStatus(status, extra = {}) {
-    if (status === 'cancelled' && !window.confirm(`Call off game #${game.game_id} and cancel its active sign-ups?`)) return;
     setSaving(status);
     setActionError('');
     try {
-      await api(`/organizer/games/${game.game_id}/status`, { method: 'POST', body: { status, ...extra } });
+      const data = await api(`/organizer/games/${game.game_id}/status`, { method: 'POST', body: { status, ...extra } });
       setDelayOpen(false);
       setNote('');
-      onChanged();
+      onChanged(data.message);
     } catch (err) {
       setActionError(err.message);
     } finally {
@@ -104,10 +104,22 @@ function HostedGame({ game, onChanged }) {
           <StatusWords state={game.game_state} />
           {delay && <DelayedTag game={game} surface="card" className="mt-1.5" />}
           {delay?.note && <p className="mt-1 max-w-[28ch] text-[12px] text-muted-foreground">{delay.note}</p>}
-          <p className="mt-1 text-[12px] font-medium text-muted-foreground">Booking: {game.booking_status}</p>
+          {game.booking_status !== 'approved' && <BookingPill status={game.booking_status} className="mt-1.5" />}
         </div>
         <div className="flex flex-wrap justify-start gap-2 lg:justify-end">
-          {canComplete && <Button size="sm" onClick={() => changeStatus('completed')} disabled={Boolean(saving)}>{saving === 'completed' ? 'Saving…' : 'Complete'}</Button>}
+          {canComplete && (
+            <ConfirmAction
+              variant="primary"
+              prompt={`Mark game #${game.game_id} completed? Its players can then rate it.`}
+              confirmLabel="Yes, completed"
+              onConfirm={() => changeStatus('completed')}
+              busy={saving === 'completed'}
+              busyLabel="Saving…"
+              disabled={Boolean(saving)}
+            >
+              Complete
+            </ConfirmAction>
+          )}
           {canDelay && !game.delayed && (
             <Button size="sm" variant="secondary" onClick={() => setDelayOpen((value) => !value)} aria-expanded={delayOpen} disabled={Boolean(saving)}>
               Mark delayed
@@ -118,7 +130,19 @@ function HostedGame({ game, onChanged }) {
               {saving === 'on_time' ? 'Saving…' : 'Back on time'}
             </Button>
           )}
-          {canCancel && <Button size="sm" variant="danger" onClick={() => changeStatus('cancelled')} disabled={Boolean(saving)}>{saving === 'cancelled' ? 'Cancelling…' : 'Cancel'}</Button>}
+          {canCancel && (
+            <ConfirmAction
+              prompt={`Call off game #${game.game_id}? ${game.signed_up > 0 ? `Its ${game.signed_up} ${game.signed_up === 1 ? 'sign-up is' : 'sign-ups are'} cancelled` : 'Nobody has signed up yet'}, and this can't be undone.`}
+              confirmLabel="Yes, call it off"
+              cancelLabel="Keep the game"
+              onConfirm={() => changeStatus('cancelled')}
+              busy={saving === 'cancelled'}
+              busyLabel="Cancelling…"
+              disabled={Boolean(saving)}
+            >
+              Cancel
+            </ConfirmAction>
+          )}
           <Button size="sm" variant="secondary" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
             Roster
             <Icon icon={ChevronDown} tone="label" size="16px" className={cn('transition-transform', open && 'rotate-180')} />
@@ -155,16 +179,23 @@ export default function OrganizerGames() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [refresh, setRefresh] = useState(0);
+  const [notice, setNotice] = useState('');
+  const shownFilters = useRef(filters);
   const rangeError = form.from && form.to && form.from > form.to ? 'The start date must be on or before the end date.' : '';
   const set = (key) => (event) => setForm((old) => ({ ...old, [key]: event.target.value }));
 
   useEffect(() => {
-    api('/public/fields').then((data) => setFields(data.fields)).catch(() => {});
+    loadFields().then((data) => setFields(data.fields)).catch(() => {});
   }, []);
 
   useEffect(() => {
     let live = true;
-    setResult(null);
+    // New filters: show the skeleton. A refresh after an action keeps the
+    // list on screen until the new one arrives.
+    if (shownFilters.current !== filters) {
+      shownFilters.current = filters;
+      setResult(null);
+    }
     setError('');
     api('/organizer/games', { params: filters })
       .then((data) => live && setResult(data))
@@ -207,14 +238,19 @@ export default function OrganizerGames() {
         </div>
       </form>
 
+      {notice && <Notice type="success" onDismiss={() => setNotice('')} className="mb-5">{notice}</Notice>}
       {error && <Notice type="error">{error}</Notice>}
       {!result && !error && <Skeleton rows={4} label="Loading hosted games" />}
-      {result?.games.length === 0 && <EmptyState title="No hosted games match.">Try a wider date range or create a new game.</EmptyState>}
+      {result?.games.length === 0 && (
+        <EmptyState title="No hosted games match." action={<Button to="/organizer/games/new">Create a game</Button>}>
+          Try a wider date range, or create a new game.
+        </EmptyState>
+      )}
       {result?.games.length > 0 && (
         <>
           <p className="mb-3 text-[14px] font-medium text-muted-foreground tnum">{result.games.length}{result.truncated ? '+' : ''} hosted {result.games.length === 1 ? 'game' : 'games'}</p>
           <ul className="divide-y divide-line-soft overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--lift)] dark:bg-surface-2">
-            {result.games.map((game) => <HostedGame key={game.game_id} game={game} onChanged={() => setRefresh((value) => value + 1)} />)}
+            {result.games.map((game) => <HostedGame key={game.game_id} game={game} onChanged={(message) => { setNotice(message ?? ''); setRefresh((value) => value + 1); }} />)}
           </ul>
         </>
       )}

@@ -229,7 +229,26 @@
   70%, 100% { transform: scale(2.8); opacity: 0; }
 }
 
+/* IconSwap (components/v2/IconSwap.jsx): the new icon fades in from a blur. */
+@keyframes icon-swap-in {
+  from { opacity: 0; transform: scale(0.9); filter: blur(4px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+.icon-swap-in { animation: icon-swap-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Home search results: each row flips down like a departures board,
+   staggered by --flip-delay (set per row in pages/public/Home.jsx). */
+@keyframes board-flip-in {
+  from { opacity: 0; transform: perspective(900px) rotateX(-70deg); }
+  to { opacity: 1; transform: perspective(900px) rotateX(0); }
+}
+.board-flip-in {
+  transform-origin: 50% 0%;
+  animation: board-flip-in 400ms cubic-bezier(0.22, 1, 0.36, 1) var(--flip-delay, 0ms) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .icon-swap-in, .board-flip-in { animation: none; }
   .live-dot::after { animation: none; opacity: 0; }
   .mask-x { transition: none; }
 }
