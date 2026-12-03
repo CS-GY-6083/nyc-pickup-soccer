@@ -1,8 +1,10 @@
-// SQL for player use cases U3-U6 (routes/player.js).
+// SQL for player use cases U1-U6 (routes/player.js).
 // Owner: Devansh
 //
 // Joining is serialized by locking the PickupGame row before the INSERT.
 // Every join for the same game therefore checks capacity one at a time.
+
+import { PLAYED } from './games.js';
 
 export const LOCK_GAME_FOR_JOIN_SQL = `
 SELECT g.game_id
@@ -75,7 +77,7 @@ WHERE g.game_id = $1`;
 
 // U5. Games this player may rate, with their existing rating when one
 // has already been submitted. The eligibility conditions intentionally
-// match trg_rating_eligible() in db/schema.sql.
+// match trg_rating_eligible() in db/schema.sql (PLAYED in lib/games.js).
 export const PLAYER_RATINGS_SQL = `
 SELECT g.game_id,
        g.format,
@@ -96,9 +98,7 @@ JOIN Field f ON f.field_id = r.field_id
 LEFT JOIN GameRating gr ON gr.game_id = x.game_id AND gr.user_id = x.user_id
 WHERE x.user_id = $1
   AND x.registration_status = 'registered'
-  AND r.status = 'approved'
-  AND g.status <> 'cancelled'
-  AND (g.status = 'completed' OR r.end_time <= nyc_now())
+  AND ${PLAYED}
 ORDER BY r.start_time DESC, g.game_id DESC
 LIMIT 200`;
 
@@ -117,9 +117,7 @@ JOIN PickupGame g ON g.game_id = x.game_id
 JOIN Reservation r ON r.reservation_id = g.reservation_id
 WHERE x.user_id = $3
   AND x.registration_status = 'registered'
-  AND r.status = 'approved'
-  AND g.status <> 'cancelled'
-  AND (g.status = 'completed' OR r.end_time <= nyc_now())
+  AND ${PLAYED}
   AND r.start_time >= $1::date
   AND r.start_time < $2::date + INTERVAL '1 day'`;
 
@@ -147,9 +145,7 @@ WITH bounds AS (
     CROSS JOIN bounds b
     WHERE x.user_id = $3
       AND x.registration_status = 'registered'
-      AND r.status = 'approved'
-      AND g.status <> 'cancelled'
-      AND (g.status = 'completed' OR r.end_time <= nyc_now())
+      AND ${PLAYED}
       AND r.start_time >= b.first_month
       AND r.start_time < b.last_month + INTERVAL '1 month'
       AND r.start_time >= $1::date
@@ -162,3 +158,24 @@ SELECT to_char(m.month, 'YYYY-MM') AS month,
 FROM months m
 LEFT JOIN played p ON p.month = m.month
 ORDER BY m.month`;
+
+// U3. Another game this player is already in that overlaps the one they
+// want to join (a player can't be on two fields at once). Upcoming games
+// only: scheduled, with a booking that is approved or still pending.
+export const JOIN_CLASH_SQL = `
+SELECT other.game_id
+FROM PickupGame g
+JOIN Reservation r ON r.reservation_id = g.reservation_id
+JOIN GameRegistration x
+  ON x.user_id = $2 AND x.registration_status = 'registered' AND x.game_id <> g.game_id
+JOIN PickupGame other ON other.game_id = x.game_id AND other.status = 'scheduled'
+JOIN Reservation ro
+  ON ro.reservation_id = other.reservation_id AND ro.status IN ('approved', 'pending')
+WHERE g.game_id = $1
+  AND tsrange(ro.start_time, ro.end_time) && tsrange(r.start_time, r.end_time)
+ORDER BY ro.start_time
+LIMIT 1`;
+
+// Joins by the same player run one at a time (a transaction-level lock
+// keyed on the user), so two joins at once can't both pass the clash check.
+export const LOCK_PLAYER_SQL = 'SELECT pg_advisory_xact_lock(1, $1)';

@@ -27,6 +27,7 @@ describe('GET /public/games (search upcoming games)', () => {
     assert.equal(res.status, 200);
     // Not 9 or 18 (kicked off today), not 14 (past), not 22–24 (cancelled).
     assert.deepEqual(gameIds(res), [10, 11, 19, 12, 13, 15, 20, 16, 21, 17]);
+    assert.equal(res.data.truncated, false, 'says whether the 200-game cap cut the list');
   });
 
   test('each game has its field, organizer, head count and state', async () => {

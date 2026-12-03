@@ -310,21 +310,38 @@ describe('O4. ratings', () => {
 });
 
 describe('O5. frequent players', () => {
-  test('ranks players from completed hosted games in the last year', async () => {
+  // Earlier tests in this file leave approved games with Grace that have
+  // already ended; under the "played" rule those count too, so these
+  // tests check the seed games rather than exact totals.
+  test('ranks players from games played with this organizer in the last year', async () => {
     const res = await organizer.get('/organizer/frequent-players');
     assert.equal(res.status, 200);
     assert.ok(res.data.players.length > 0);
     assert.equal(res.data.players[0].player_rank, 1);
-    assert.ok(res.data.players.some((player) => player.user_id === 13 && player.games_played === 2));
+    assert.ok(res.data.players.some((player) => player.user_id === 13 && player.games_played >= 2));
   });
 
-  test('lists only this organizer\'s games for one player', async () => {
+  test('lists only this organizer\'s games for one player, newest first', async () => {
     const res = await organizer.get('/organizer/players/13/games');
     assert.equal(res.status, 200);
     assert.equal(res.data.player.name, 'Grace Kim');
-    assert.deepEqual(gameIds(res), [5, 1]);
+    const ids = gameIds(res);
+    assert.ok(ids.indexOf(5) >= 0 && ids.indexOf(5) < ids.indexOf(1), JSON.stringify(ids));
     assert.ok(res.data.games.every((game) => game.organizer_id === USERS.organizer.id));
     assert.equal((await organizer.get('/organizer/players/999999/games')).status, 404);
+  });
+
+  test('a game counts as played once its approved booking has ended, even if not marked completed', async () => {
+    const before = await organizer.get('/organizer/frequent-players');
+    const grace = (body) => body.data.players.find((player) => player.user_id === 13)?.games_played ?? 0;
+    const ended = await makeHostedGame({ start: '2026-11-12 18:00', end: '2026-11-12 20:00', bookingStatus: 'approved', players: [13] });
+    const waiting = await makeHostedGame({ start: '2026-11-11 18:00', end: '2026-11-11 20:00', bookingStatus: 'pending', players: [13] });
+
+    const after = await organizer.get('/organizer/frequent-players');
+    assert.equal(grace(after), grace(before) + 1, 'the ended, approved game counts; the never-approved one does not');
+    const ids = gameIds(await organizer.get('/organizer/players/13/games'));
+    assert.ok(ids.includes(ended.gameId));
+    assert.ok(!ids.includes(waiting.gameId));
   });
 });
 

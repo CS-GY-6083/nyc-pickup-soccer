@@ -20,6 +20,7 @@ This lists every file in `part3/`, the NYC Pickup Soccer web app (React + Expres
 | File | What it is |
 |---|---|
 | `db/migrations/001_game_delayed.sql` | Adds the `delayed` and `delay_note` columns on `PickupGame`, and the grant for them, to an existing database (O3 delayed / back on time); a fresh `reset.sh` already includes them. |
+| `db/migrations/002_indexes.sql` | Adds the indexes for date-range reports, open closures per field and active sign-up counts to an existing database; a fresh `reset.sh` already includes them. |
 
 ## `db/open-data/`
 

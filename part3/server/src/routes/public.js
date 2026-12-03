@@ -20,6 +20,8 @@ import { optionalId, requireDate, requireId } from '../lib/validate.js';
 
 const router = Router();
 
+const MAX_GAMES = 200; // the public search returns at most this many games, with `truncated`
+
 // GET /api/public/fields?borough=Brooklyn,Queens&surface=&format=&skill=
 //                        &from=&to=&open=1&near=40.7206,-73.9513&radiusKm=5
 //                        &sort=distance|games|soonest|name
@@ -51,8 +53,8 @@ router.get('/fields/:id', async (req, res) => {
 // GET /api/public/games?borough=&q=&fieldId=&from=&to=&format=&skill=
 router.get('/games', async (req, res) => {
   const where = gameSearchFilters(req.query);
-  const { rows } = await query(gameListSql(where, { viewerId: req.session.userId }), where.params);
-  res.json({ games: rows });
+  const { rows } = await query(gameListSql(where, { viewerId: req.session.userId, limit: MAX_GAMES + 1 }), where.params);
+  res.json({ games: rows.slice(0, MAX_GAMES), truncated: rows.length > MAX_GAMES });
 });
 
 // GET /api/public/status?gameId=12

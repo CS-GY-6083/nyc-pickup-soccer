@@ -58,6 +58,12 @@ describe('A5. admin reports', () => {
     assert.ok(res.data.comparison.last_year_bookings >= res.data.comparison.last_month_bookings);
   });
 
+  test('counts distinct active players, not just the top-five list', async () => {
+    const res = await admin.get('/admin/reports');
+    assert.ok(res.data.summary.active_players >= res.data.active_players.length);
+    assert.ok(res.data.summary.active_players > 0);
+  });
+
   test('the past-year comparison matches the default summary (both end with today)', async () => {
     const res = await admin.get('/admin/reports');
     assert.equal(res.data.comparison.last_year_usage_hours, res.data.summary.field_usage_hours);

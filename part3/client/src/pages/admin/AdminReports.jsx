@@ -99,7 +99,7 @@ export default function AdminReports() {
             <StatTile label="Bookings" value={report.summary.bookings} icon={CalendarDays} note="All booking requests" />
             <StatTile label="Approved" value={report.summary.approved_bookings} icon={CheckCircle2} note="Field bookings approved" />
             <StatTile label="Pending" value={report.summary.pending_bookings} icon={ListChecks} note="Still waiting for review" />
-            <StatTile label="Active players" value={report.active_players.length} icon={Users} note="People in the top five ranks" />
+            <StatTile label="Active players" value={report.summary.active_players} icon={Users} note="Played at least one game" />
           </dl>
 
           <section aria-labelledby="bookings-month">
