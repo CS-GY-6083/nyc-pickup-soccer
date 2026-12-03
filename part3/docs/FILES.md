@@ -10,8 +10,9 @@ This lists every file in `part3/`, the NYC Pickup Soccer web app (React + Expres
 | `db/roles.sql` | Creates the least-privilege database roles `soccer_app` (what the web app may read, insert and update) and `soccer_readonly`, with their grants. |
 | `db/seed.sql` | Sample data from Part 2 (24 users, 12 NYC fields with hours and closures, 24 games and their sign-ups) plus field coordinates and 17 sample ratings. |
 | `db/open_data_fields.sql` | Generated inserts for 352 real NYC Parks soccer fields and their opening hours from NYC Open Data; regenerate it with the script, don't edit it by hand. |
+| `db/demo_data.sql` | A year of made-up activity on top of the seed for the demo (44 users with password `demo123`, about 300 games on 33 fields, their sign-ups and ratings, closures). Deterministic; skip it with `DEMO_DATA=0`. The tests never load it. |
 | `db/shift_dates.sql` | Moves every sample date forward by whole weeks so that upcoming seed games are still upcoming on the day you run it. |
-| `db/reset.sh` | Rebuilds the database from scratch (local or hosted) by running `schema.sql`, `roles.sql`, `seed.sql`, `open_data_fields.sql` and `shift_dates.sql`. |
+| `db/reset.sh` | Rebuilds the database from scratch (local or hosted) by running `schema.sql`, `roles.sql`, `seed.sql`, `open_data_fields.sql`, `demo_data.sql` and `shift_dates.sql`. |
 | `db/backup.sh` | Writes `backup/nyc_fields-<date>.sql` with `pg_dump`: every table's structure and data (no login sessions, owners or grants), for the hand-in. Only reads the database. |
 | `db/create_app_login.sh` | Creates or updates `soccer_web`, the login the hosted app connects with, as a member of `soccer_app` with statement, lock and idle timeouts. |
 

@@ -63,6 +63,8 @@ Sample logins (all in `db/seed.sql`; password = first name + `123`):
 | organizer | kwame.mensah@example.com | kwame123 |
 | player | grace.kim@example.com | grace123 |
 
+**Demo data.** `reset.sh` also loads `db/demo_data.sql` by default: a year of made-up activity on top of the seed (44 more users, about 255 past and 43 upcoming games on 33 fields in all five boroughs, about 3,000 sign-ups, 865 ratings, field closures, and pending bookings that compete for the same slot), so the reports, map and rating pages have something to show. Grace, Liam and Kwame stay the busiest accounts. Every demo user logs in with the password `demo123` (stored as `md5('demo123')`, like the seed's), e.g. `jamal.washington@example.com` (organizer) or `camila.torres@example.com` (player); the seed logins above are unchanged. The data is deterministic (hash-based, no `random()`) and moves forward with the other sample dates. Skip it with `DEMO_DATA=0 part3/db/reset.sh`. The tests never load it.
+
 ## Folder layout
 
 ```
@@ -70,6 +72,7 @@ part3/
   db/
     schema.sql      Part 2 tables + Part 3 additions (GameRating, session)
     seed.sql        Part 2 sample data + sample ratings
+    demo_data.sql   a year of demo activity on top of the seed (DEMO_DATA=0 skips it)
     shift_dates.sql move the sample dates forward to the current week
     reset.sh        rebuild the database
   server/src/
