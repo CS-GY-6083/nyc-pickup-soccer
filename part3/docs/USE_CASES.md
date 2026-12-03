@@ -239,7 +239,9 @@ FROM FieldClosure
 WHERE field_id = $1 AND end_time > nyc_now()
 ORDER BY start_time, closure_id;
 ```
-And its upcoming games, from the shared game list with `UPCOMING AND f.field_id = $1`.
+And its upcoming games, from the shared game list with `UPCOMING AND f.field_id = $1`,
+and when games are booked there: the popular-times query (see A5) with this
+field's id, shown as a weekday × hour heatmap.
 
 ## Player (Devansh)
 
@@ -872,10 +874,42 @@ WITH months AS (
 )
 SELECT to_char(m.month, 'YYYY-MM') AS month,
        COALESCE(c.bookings, 0) AS bookings,
-       COALESCE(c.approved, 0) AS approved
+       COALESCE(c.approved, 0) AS approved,
+       COALESCE(c.bookings, 0) - LAG(COALESCE(c.bookings, 0)) OVER (ORDER BY m.month) AS change
 FROM months m
 LEFT JOIN counts c ON c.month = m.month
 ORDER BY m.month;
+```
+
+`change` is the difference from the month before (`NULL` for the first month):
+`LAG()` is a window function, so it reads the previous row of the finished
+result, after the left join has filled in the zero months.
+
+**Popular booking times (from our proposal).** When approved games are on the
+fields, by weekday and hour, shown as a heatmap. A `LATERAL` join with
+`generate_series` spreads each game over the hours it covers (a 9:00–11:00 game
+counts at 9 and at 10), then the hours are counted per weekday and hour, and
+`RANK()` marks the busiest slots. `$3` is a field id, or `NULL` for every field;
+the field page (P7) passes its own id and no dates, which means the past year
+through the next 90 days:
+
+```sql
+SELECT EXTRACT(ISODOW FROM h)::int AS weekday,          -- 1 = Monday ... 7 = Sunday
+       EXTRACT(HOUR FROM h)::int AS hour,
+       COUNT(*) AS games,
+       RANK() OVER (ORDER BY COUNT(*) DESC) AS busiest_rank
+FROM PickupGame g
+JOIN Reservation r ON r.reservation_id = g.reservation_id
+CROSS JOIN LATERAL generate_series(date_trunc('hour', r.start_time),
+                                   r.end_time - INTERVAL '1 minute',
+                                   INTERVAL '1 hour') AS h
+WHERE r.status = 'approved'
+  AND g.status <> 'cancelled'
+  AND r.start_time >= COALESCE($1::date, (nyc_now() - INTERVAL '1 year')::date)
+  AND r.start_time < COALESCE($2::date, (nyc_now() + INTERVAL '90 days')::date) + INTERVAL '1 day'
+  AND ($3::int IS NULL OR r.field_id = $3::int)
+GROUP BY 1, 2
+ORDER BY 1, 2;
 ```
 
 **By borough (Part 2 Q7).** Fields, non-cancelled games, completed and

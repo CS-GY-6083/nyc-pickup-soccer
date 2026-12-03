@@ -2,19 +2,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Star } from 'lucide-react';
+import { StarPicker, Stars } from '../../components/v2/Stars.jsx';
 import { api } from '../../api.js';
 import {
-  Button, EmptyState, Icon, Notice, Page, SelectField, Skeleton, TextArea,
+  Button, EmptyState, Icon, Notice, Page, Skeleton, TextArea,
 } from '../../components/v2/index.js';
 import { formatDate } from '../../format.js';
-
-function Stars({ value }) {
-  return (
-    <span aria-label={`${value} out of 5 stars`} className="inline-flex items-center gap-1 font-semibold text-warning">
-      <Icon icon={Star} tone="label" size="16px" />{value}
-    </span>
-  );
-}
 
 export default function PlayerRatings() {
   const [games, setGames] = useState(null);
@@ -29,8 +22,9 @@ export default function PlayerRatings() {
     api('/player/ratings')
       .then((data) => {
         if (!live) return;
-        setGames(data.games);
-        setDrafts(Object.fromEntries(data.games.map((game) => [game.game_id, { rating: '5', comment: '' }])));
+        // Games still to rate first, newest first within each group.
+        setGames([...data.games.filter((game) => !game.rating), ...data.games.filter((game) => game.rating)]);
+        setDrafts(Object.fromEntries(data.games.map((game) => [game.game_id, { rating: 0, comment: '' }])));
       })
       .catch((err) => live && setError(err.message));
     return () => { live = false; };
@@ -47,7 +41,11 @@ export default function PlayerRatings() {
 
   async function submit(event, gameId) {
     event.preventDefault();
-    const draft = drafts[gameId] ?? { rating: '5', comment: '' };
+    const draft = drafts[gameId] ?? { rating: 0, comment: '' };
+    if (!draft.rating) {
+      setError('Pick 1 to 5 stars first.');
+      return;
+    }
     setBusyGame(gameId);
     setError('');
     setMessage('');
@@ -80,7 +78,7 @@ export default function PlayerRatings() {
               <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-display text-[22px] font-bold">
-                    <Link to={`/fields/${game.field_id}`} className="text-foreground no-underline hover:underline">
+                    <Link to={`/status?gameId=${game.game_id}`} className="text-foreground no-underline hover:underline">
                       Game #{game.game_id} · {game.field_name}
                     </Link>
                   </h2>
@@ -88,7 +86,7 @@ export default function PlayerRatings() {
                     {formatDate(game.start_time)} · {game.borough} · {game.format} · {game.skill_level}
                   </p>
                 </div>
-                {game.rating && <Stars value={game.rating} />}
+                {game.rating && <Stars value={game.rating} size={18} />}
               </header>
 
               {game.rating ? (
@@ -97,14 +95,12 @@ export default function PlayerRatings() {
                   {game.comment && <p className="mt-1 text-[14px] text-muted-foreground">“{game.comment}”</p>}
                 </div>
               ) : (
-                <form onSubmit={(event) => submit(event, game.game_id)} className="grid gap-4 sm:grid-cols-[160px_1fr_auto] sm:items-end">
-                  <SelectField
-                    label="Stars"
-                    value={drafts[game.game_id]?.rating ?? '5'}
-                    onChange={(event) => setDraft(game.game_id, 'rating', event.target.value)}
-                  >
-                    {[5, 4, 3, 2, 1].map((value) => <option key={value} value={value}>{value} {value === 1 ? 'star' : 'stars'}</option>)}
-                  </SelectField>
+                <form onSubmit={(event) => submit(event, game.game_id)} className="grid gap-4 sm:grid-cols-[auto_1fr_auto] sm:items-end">
+                  <StarPicker
+                    label="Your rating"
+                    value={drafts[game.game_id]?.rating ?? 0}
+                    onChange={(value) => setDraft(game.game_id, 'rating', value)}
+                  />
                   <TextArea
                     label="Comment (optional)"
                     rows={2}
@@ -112,7 +108,7 @@ export default function PlayerRatings() {
                     value={drafts[game.game_id]?.comment ?? ''}
                     onChange={(event) => setDraft(game.game_id, 'comment', event.target.value)}
                   />
-                  <Button type="submit" disabled={busyGame === game.game_id}>
+                  <Button type="submit" disabled={busyGame === game.game_id || !drafts[game.game_id]?.rating}>
                     <Icon icon={Star} tone="label" size="17px" />
                     {busyGame === game.game_id ? 'Submitting…' : 'Submit rating'}
                   </Button>

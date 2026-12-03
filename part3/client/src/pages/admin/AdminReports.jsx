@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { CalendarDays, CheckCircle2, Clock3, ListChecks, Users } from 'lucide-react';
 import { api } from '../../api.js';
 import MonthlyBarChart from '../../components/MonthlyBarChart.jsx';
+import PopularTimes from '../../components/v2/PopularTimes.jsx';
 import { Button, Cell, DataTable, Notice, Page, Segmented, Skeleton, StatTile, TextField } from '../../components/v2/index.js';
 import { formatDate, todayInNewYork } from '../../format.js';
 
@@ -104,7 +105,24 @@ export default function AdminReports() {
 
           <section aria-labelledby="bookings-month">
             <h2 id="bookings-month" className="mb-4 font-display text-[24px] font-bold">Bookings by month</h2>
-            <MonthlyBarChart data={report.months.map((row) => ({ month: row.month, value: row.bookings }))} valueLabel="Bookings" />
+            <MonthlyBarChart
+              data={report.months.map((row) => ({
+                month: row.month,
+                value: row.bookings,
+                approved: row.approved,
+                change: row.change === null ? '–' : row.change > 0 ? `+${row.change}` : String(row.change),
+              }))}
+              valueLabel="Bookings"
+              columns={[{ key: 'approved', label: 'Approved' }, { key: 'change', label: 'vs month before' }]}
+            />
+          </section>
+
+          <section aria-labelledby="popular-times">
+            <h2 id="popular-times" className="mb-1 font-display text-[24px] font-bold">Popular booking times</h2>
+            <p className="mb-4 max-w-[68ch] text-[14px] text-muted-foreground">
+              When approved games are on the fields, by weekday and hour. A two-hour game counts in both of its hours.
+            </p>
+            <PopularTimes cells={report.popular_times} caption="Approved games by weekday and hour" />
           </section>
 
           <section aria-labelledby="borough-report">

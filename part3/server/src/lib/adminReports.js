@@ -67,7 +67,10 @@ WITH months AS (
 )
 SELECT to_char(m.month, 'YYYY-MM') AS month,
        COALESCE(c.bookings, 0) AS bookings,
-       COALESCE(c.approved, 0) AS approved
+       COALESCE(c.approved, 0) AS approved,
+       -- Change from the month before (NULL for the first month): a window
+       -- function over the finished month rows.
+       COALESCE(c.bookings, 0) - LAG(COALESCE(c.bookings, 0)) OVER (ORDER BY m.month) AS change
 FROM months m
 LEFT JOIN counts c ON c.month = m.month
 ORDER BY m.month`;
@@ -143,3 +146,28 @@ SELECT player_rank, user_id, name, games_played, last_game
 FROM played
 WHERE player_rank <= 5
 ORDER BY player_rank, name`;
+
+// Popular booking times (promised in our proposal): when games are booked,
+// by weekday and hour. Each approved, not-called-off game is spread over
+// the hours it covers (a 9:00-11:00 game counts at 9 and at 10) with
+// generate_series in a LATERAL join, then counted per (weekday, hour).
+// RANK() marks the busiest slots. Weekday is ISO: 1 = Monday ... 7 = Sunday.
+// $1/$2 = the inclusive date range, or NULL for the past year through the
+// next 90 days (the field page); $3 = one field, or NULL for every field.
+export const POPULAR_TIMES_SQL = `
+SELECT EXTRACT(ISODOW FROM h)::int AS weekday,
+       EXTRACT(HOUR FROM h)::int AS hour,
+       COUNT(*) AS games,
+       RANK() OVER (ORDER BY COUNT(*) DESC) AS busiest_rank
+FROM PickupGame g
+JOIN Reservation r ON r.reservation_id = g.reservation_id
+CROSS JOIN LATERAL generate_series(date_trunc('hour', r.start_time),
+                                   r.end_time - INTERVAL '1 minute',
+                                   INTERVAL '1 hour') AS h
+WHERE r.status = 'approved'
+  AND g.status <> 'cancelled'
+  AND r.start_time >= COALESCE($1::date, (nyc_now() - INTERVAL '1 year')::date)
+  AND r.start_time < COALESCE($2::date, (nyc_now() + INTERVAL '90 days')::date) + INTERVAL '1 day'
+  AND ($3::int IS NULL OR r.field_id = $3::int)
+GROUP BY 1, 2
+ORDER BY 1, 2`;

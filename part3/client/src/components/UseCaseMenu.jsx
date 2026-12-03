@@ -1,6 +1,7 @@
 // Grid of links to a role's use cases, shown on each home page.
 //   <UseCaseMenu items={[{ to: '/player/games', title: 'My games', text: '...', icon: CalendarDays, badge: '3 waiting' }]} />
-// icon (a lucide icon) and badge (short text) are optional.
+// icon (a lucide icon) and badge (short text) are optional; badgeTone: 'go' shows
+// the badge in green (good news) instead of amber (needs attention).
 import { Link } from 'react-router';
 import { ChevronRight } from 'lucide-react';
 import Icon from './v2/Icon.jsx';
@@ -25,7 +26,7 @@ export default function UseCaseMenu({ items }) {
               </Link>
               <span className="text-[14px] leading-5 text-muted-foreground">{item.text}</span>
               {item.badge && (
-                <span className="mt-1.5 inline-flex h-7 w-fit items-center rounded-full bg-warning-soft px-3 text-[13px] font-semibold text-warning">
+                <span className={`mt-1.5 inline-flex h-7 w-fit items-center rounded-full px-3 text-[13px] font-semibold ${item.badgeTone === 'go' ? 'bg-primary-soft text-accent-ink' : 'bg-warning-soft text-warning'}`}>
                   {item.badge}
                 </span>
               )}

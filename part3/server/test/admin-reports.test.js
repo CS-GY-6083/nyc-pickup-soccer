@@ -58,6 +58,33 @@ describe('A5. admin reports', () => {
     assert.ok(res.data.comparison.last_year_bookings >= res.data.comparison.last_month_bookings);
   });
 
+  test('popular booking times: weekday x hour counts, busiest ranked first', async () => {
+    const res = await admin.get('/admin/reports');
+    const cells = res.data.popular_times;
+    assert.ok(cells.length > 0);
+    for (const cell of cells) {
+      assert.ok(cell.weekday >= 1 && cell.weekday <= 7, 'ISO weekday');
+      assert.ok(cell.hour >= 0 && cell.hour <= 23);
+      assert.ok(cell.games > 0);
+    }
+    const top = cells.filter((cell) => cell.busiest_rank === 1);
+    assert.ok(top.length > 0);
+    assert.ok(top.every((cell) => cell.games === Math.max(...cells.map((c) => c.games))));
+    // A 2-hour game counts in two hourly cells, so the cells add up to the booked hours.
+    const hours = cells.reduce((sum, cell) => sum + cell.games, 0);
+    assert.ok(hours >= res.data.summary.approved_bookings);
+  });
+
+  test('bookings by month carry the change from the month before', async () => {
+    const res = await admin.get('/admin/reports');
+    const [first, ...rest] = res.data.months;
+    assert.equal(first.change, null);
+    rest.forEach((row, i) => {
+      const previous = i === 0 ? first : rest[i - 1];
+      assert.equal(row.change, row.bookings - previous.bookings);
+    });
+  });
+
   test('counts distinct active players, not just the top-five list', async () => {
     const res = await admin.get('/admin/reports');
     assert.ok(res.data.summary.active_players >= res.data.active_players.length);

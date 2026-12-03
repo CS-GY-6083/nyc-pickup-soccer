@@ -104,3 +104,8 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { color-scheme: dark; }
 }
+
+/* RouteFocus (components/RouteFocus.jsx) moves focus to the page heading
+   after navigation, so screen readers announce the new page. A heading
+   isn't a control, so it gets no focus ring. */
+#main h1[tabindex="-1"]:focus { outline: none; }

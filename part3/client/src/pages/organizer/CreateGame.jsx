@@ -1,7 +1,7 @@
 // O2. Create a pending field booking and its pickup game in one action.
 // Owner: Jason
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { CalendarPlus, Clock3 } from 'lucide-react';
 import { api } from '../../api.js';
 import { loadFields } from '../../lib/fields.js';
@@ -44,7 +44,9 @@ function Upcoming({ games }) {
 }
 
 export default function CreateGame() {
-  const [form, setForm] = useState(EMPTY);
+  const [params] = useSearchParams();
+  // "Book a game here" on a field page links here with ?fieldId=.
+  const [form, setForm] = useState(() => ({ ...EMPTY, fieldId: params.get('fieldId') ?? '' }));
   const [fields, setFields] = useState(null);
   const [slots, setSlots] = useState(null);
   const [games, setGames] = useState(null);

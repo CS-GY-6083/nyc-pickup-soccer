@@ -7,7 +7,7 @@
 //   fields 2, 7 and 10 have none. Games 9 and 18 (field 4) kicked off today.
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startTestServer, gameIds, query } from './helpers.js';
+import { USERS, startTestServer, gameIds, query } from './helpers.js';
 import { toHttpError } from '../src/lib/errors.js';
 
 let server;
@@ -219,6 +219,20 @@ describe('GET /public/fields?near= (distance)', () => {
 });
 
 describe('GET /public/fields/:id (field page)', () => {
+  test('includes when games are booked at this field only (popular times)', async () => {
+    const res = await anon.get('/public/fields/6');
+    const cells = res.data.popular_times;
+    assert.ok(Array.isArray(cells) && cells.length > 0);
+    // Field 6 alone has fewer booked hours than every field together.
+    const all = await (async () => {
+      const admin = server.client();
+      await admin.login(USERS.admin);
+      return (await admin.get('/admin/reports')).data.popular_times;
+    })();
+    const total = (list) => list.reduce((sum, cell) => sum + cell.games, 0);
+    assert.ok(total(cells) < total(all));
+  });
+
   test('the field with coordinates, hours, closures and its upcoming games', async () => {
     const res = await anon.get('/public/fields/6');
     assert.equal(res.status, 200);
