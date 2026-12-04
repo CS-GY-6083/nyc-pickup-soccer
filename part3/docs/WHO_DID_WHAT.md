@@ -2,7 +2,7 @@
 
 Team: Abhinav Sivakumar (as21153), Devansh Vikram (dv2482), Jason Parmar (jsp9287).
 
-**Draft from the git and pull-request history on Nov 25. Each of us should check our own section and add anything missing before the hand-in.** Each member built whole use cases end to end: the SQL, the API route, the React page and the tests.
+**Reviewed against the merged pull-request history on Dec 4. Jason checked his section and the current O4-O6 and A5 implementation; the other members should confirm their sections before the hand-in.** Each member built whole use cases end to end: the SQL, the API route, the React page and the tests.
 
 ## Summary
 
@@ -78,6 +78,10 @@ PR #2, "implement organizer use cases", plus the final integration follow-up in 
 - **Final integration follow-up:** completed U5 ratings, U6 activity, the A5
   month/year comparison, their React pages and API tests; added the
   cross-platform PostgreSQL test launcher and reconciled the hand-in docs.
+- **Dec 4 review:** checked the merged O4-O6 and A5 SQL, routes, pages and
+  documentation after PRs #11-#19. The documented organizer behavior matches
+  the implementation; the A5 documentation now includes its active-player
+  subquery and the final contribution split.
 
 ## Devansh
 
