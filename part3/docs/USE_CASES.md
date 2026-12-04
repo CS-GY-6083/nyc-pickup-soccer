@@ -243,7 +243,7 @@ And its upcoming games, from the shared game list with `UPCOMING AND f.field_id 
 and when games are booked there: the popular-times query (see A5) with this
 field's id, shown as a weekday × hour heatmap.
 
-## Player (Devansh)
+## Player (Devansh; U5-U6 final integration: Jason)
 
 Player routes are in `server/src/routes/player.js`, mounted behind
 `requireRole('player', 'organizer')`; organizers can use the same pages because
@@ -701,7 +701,7 @@ A sign-up is counted in the month of `joined_at`, so a player who later left
 still counts in `signups` but not in `still_registered`. The route adds up the
 monthly rows to get the two totals.
 
-## Admin (Abhinav; reports: Devansh)
+## Admin (Abhinav; A5: Devansh, with month/year comparison by Jason and popular times by Abhinav)
 
 All admin routes are in `server/src/routes/admin.js`, mounted behind `requireRole('admin')`; the SQL is in `server/src/lib/admin.js`. Tests: `server/test/admin.test.js` (they create their own bookings, fields and closures and delete them afterwards).
 
@@ -815,7 +815,7 @@ Rosters show names only, never email addresses.
 ### Admin home: `GET /api/admin/summary`
 Four counts in one query of scalar subqueries: bookings waiting for review, upcoming games, fields, and closures now or coming up.
 
-### A5. Reports (Devansh): `GET /api/admin/reports`
+### A5. Reports (Devansh; month/year comparison: Jason; popular times: Abhinav): `GET /api/admin/reports`
 
 `GET /api/admin/reports?from=&to=` returns every A5 report in one response. A
 missing range means the year ending today; both ends are inclusive, and a range
@@ -846,7 +846,16 @@ SELECT ROUND(COALESCE(SUM(EXTRACT(EPOCH FROM (r.end_time - r.start_time)) / 3600
        COUNT(*) FILTER (WHERE r.status = 'approved')  AS approved_bookings,
        COUNT(*) FILTER (WHERE r.status = 'pending')   AS pending_bookings,
        COUNT(*) FILTER (WHERE r.status = 'rejected')  AS rejected_bookings,
-       COUNT(*) FILTER (WHERE r.status = 'cancelled') AS cancelled_bookings
+       COUNT(*) FILTER (WHERE r.status = 'cancelled') AS cancelled_bookings,
+       (SELECT COUNT(DISTINCT x.user_id)
+        FROM GameRegistration x
+        JOIN PickupGame g ON g.game_id = x.game_id
+        JOIN Reservation r ON r.reservation_id = g.reservation_id
+        WHERE x.registration_status = 'registered'
+          AND r.status = 'approved' AND g.status <> 'cancelled'
+          AND (g.status = 'completed' OR r.end_time <= nyc_now())
+          AND r.start_time >= $1::date
+          AND r.start_time < $2::date + INTERVAL '1 day') AS active_players
 FROM Reservation r
 JOIN PickupGame g ON g.reservation_id = r.reservation_id
 WHERE r.start_time >= $1::date
