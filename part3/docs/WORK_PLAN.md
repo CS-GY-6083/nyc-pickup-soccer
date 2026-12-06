@@ -14,7 +14,7 @@ The course's Part 3 use cases are written for the Air Ticket Reservation System.
 
 There are no fees in our system. So "Track My Spending" becomes **Track My Activity** (games and hours played), and "Earned Revenue" becomes **field usage** (hours booked).
 
-Stack: React (Vite) + Node/Express + PostgreSQL 17. We use the Part 2 tables plus one new table, `GameRating`, and the `session` table for logins.
+Stack: React (Vite) + Node/Express + PostgreSQL 17+ (18 on the live Neon database). We use the Part 2 tables plus one new table, `GameRating`, and the `session` table for logins.
 
 ## Use cases and owners
 

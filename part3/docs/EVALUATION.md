@@ -9,7 +9,7 @@ A web app for NYC pickup soccer, mapped from the course's airline use cases ([`S
 - **Organizers** book public fields and run games.
 - **Admins** manage fields and approve bookings.
 
-It uses React, Express and PostgreSQL 17, and runs at https://nyc-pickup-soccer.vercel.app on Vercel with a Neon database. It covers 364 real NYC soccer fields from NYC Open Data.
+It uses React, Express and PostgreSQL (17 on our laptops, 18 on the live database), and runs at https://nyc-pickup-soccer.vercel.app on Vercel with a Neon database. It covers 364 real NYC soccer fields from NYC Open Data.
 
 ## What went well
 
@@ -20,7 +20,8 @@ It uses React, Express and PostgreSQL 17, and runs at https://nyc-pickup-soccer.
   - CHECK constraints catch bad values even if the app missed them.
 - **Concurrency was designed, not hoped for.**
   - Joining locks the game row first, so two players can't both take the last spot. A test runs two joins at once.
-  - Every transaction locks the booking first, then the game, then the sign-ups, in the same order everywhere, so organizer and admin actions can't deadlock each other.
+  - One player's joins run one at a time (a per-player advisory lock), and a join that overlaps another game they're in is refused, so nobody ends up booked into two games at once. Back-to-back games are still allowed.
+  - Organizer and admin transactions lock the booking first, then the game, then the sign-ups, in the same order everywhere, so they can't deadlock each other.
 - **Least privilege.**
   - The live site connects as a login that can read, add rows and change only the status columns the use cases need. It can't delete game data or change anyone's role.
   - The 225 server tests run with exactly those permissions, so a missing permission fails a test before it reaches the live site.
