@@ -243,7 +243,7 @@ And its upcoming games, from the shared game list with `UPCOMING AND f.field_id 
 and when games are booked there: the popular-times query (see A5) with this
 field's id, shown as a weekday × hour heatmap.
 
-## Player (Devansh; U5-U6 final integration: Jason)
+## Player (Devansh; U5–U6 final integration: Jason)
 
 Player routes are in `server/src/routes/player.js`, mounted behind
 `requireRole('player', 'organizer')`; organizers can use the same pages because

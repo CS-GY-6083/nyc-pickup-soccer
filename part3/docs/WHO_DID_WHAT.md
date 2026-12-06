@@ -2,14 +2,14 @@
 
 Team: Abhinav Sivakumar (as21153), Devansh Vikram (dv2482), Jason Parmar (jsp9287).
 
-**Reviewed against the merged pull-request history on Dec 4. Jason checked his section and the current O4-O6 and A5 implementation; the other members should confirm their sections before the hand-in.** Each member built whole use cases end to end: the SQL, the API route, the React page and the tests.
+**Reviewed against the merged pull-request history on Dec 4. Jason checked his section and the current O4–O6 and A5 implementation; the other members should confirm their sections before the hand-in.** Each member built whole use cases end to end: the SQL, the API route, the React page and the tests.
 
 ## Summary
 
 | Member | Use cases | Pull requests |
 |---|---|---|
 | Abhinav | Infrastructure; public pages P1–P7; admin A1–A4; the delayed status (O3); robustness and security; hosting; the Dec 3 polish (game pages, popular-times heatmap, home pages, demo data, logo); the hand-in backup and demo-morning reset | #1, #4–#8, #11–#19, and the early commits on `main` |
-| Jason | Organizer O1–O6; final integration for U5, U6 and the A5 month/year comparison | #2 (`dev_jason_task`), #9 (`dev_jason_followup`) |
+| Jason | Organizer O1–O6; final integration for U5, U6 and the A5 month/year comparison | #2 (`dev_jason_task`), #9 (`dev_jason_followup`), #20 (`dev_jason_final_docs`, final docs review) |
 | Devansh | Player U1–U4; initial admin reports A5 | #3 (branch `codex/devansh-player-reports`) |
 
 Pull requests are squash-merged, so each one shows up as a single commit on `main`, whatever its size. That is why the commit counts look uneven: Jason's and Devansh's work arrived as one pull request each. The diffs below give a better picture of how much each person wrote.
@@ -64,7 +64,7 @@ Pull requests are squash-merged, so each one shows up as a single commit on `mai
 
 ## Jason
 
-PR #2, "implement organizer use cases", plus the final integration follow-up in PR #9.
+PR #2, "implement organizer use cases", the final integration follow-up in PR #9, and the final docs review in PR #20.
 
 - **O1** My hosted games, with rosters.
 - **O2** Create a game from a field's open slots (Part 2 Q9). The booking and the game are created in one transaction.
@@ -82,7 +82,7 @@ PR #2, "implement organizer use cases", plus the final integration follow-up in 
 - **Final integration follow-up:** completed U5 ratings, U6 activity, the A5
   month/year comparison, their React pages and API tests; added the
   cross-platform PostgreSQL test launcher and reconciled the hand-in docs.
-- **Dec 4 review:** checked the merged O4-O6 and A5 SQL, routes, pages and
+- **Dec 4 review (PR #20):** checked the merged O4–O6 and A5 SQL, routes, pages and
   documentation after PRs #11-#19. The documented organizer behavior matches
   the implementation; the A5 documentation now includes its active-player
   subquery and the final contribution split.
