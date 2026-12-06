@@ -4,15 +4,15 @@ Shared team status for Abhinav, Jason and Devansh.
 
 ## Dec 4: Jason's final review
 
-- Checked O4-O6 and A5 against the merged SQL, API routes, React pages and tests.
+- Checked O4–O6 and A5 against the merged SQL, API routes, React pages and tests.
   No implementation mismatch was found.
-- Confirmed Jason's contribution section in `WHO_DID_WHAT.md`: O1-O6 plus
+- Confirmed Jason's contribution section in `WHO_DID_WHAT.md`: O1–O6 plus
   the final U5, U6 and A5 month/year integration.
 - Added the missing A5 active-player SQL to `USE_CASES.md` and corrected the
   evaluation so already-shipped features are no longer listed as future work.
 - Added Jason's evaluation notes. The joint live-site run and full-team demo
   rehearsal remain shared tasks.
-- Verification: all 226 current server/database tests pass, including O4-O6
+- Verification: all 226 current server/database tests pass, including O4–O6
   and all eight A5 report tests; the production client build also passes.
 
 ## New on Dec 3, later (PRs #12–#15, merged and live)
@@ -131,7 +131,7 @@ All required use cases are done and live. What's left is the hand-in and the dem
 
 **Everyone**
 - The joint run on the live site: Jason creates a game, Abhinav approves it, Devansh joins it.
-- Agree on `WHO_DID_WHAT.md`. PR #9 moved U5, U6 and the A5 totals from Devansh's list to Jason's, so Devansh's section now has U1–U4 and the first A5 only. Then add to `EVALUATION.md`.
+- Agree on `WHO_DID_WHAT.md`. Jason confirmed his section and added his evaluation notes on Dec 4 (PR #20); Abhinav and Devansh still need to confirm theirs and add to `EVALUATION.md`. PR #9 moved U5, U6 and the A5 totals from Devansh's list to Jason's, so Devansh's section now has U1–U4 and the first A5 only.
 - Rehearse with `DEMO.md`, including "Extras worth showing". Each of us should be able to explain our own code, and someone needs to own explaining U5 and U6.
 
 ## Working on the code

@@ -50,7 +50,7 @@ It uses React, Express and PostgreSQL (17 on our laptops, 18 on the live databas
 
 ## Jason's reflection
 
-Building O1-O6 as complete database-to-UI slices made the transaction boundaries
+Building O1–O6 as complete database-to-UI slices made the transaction boundaries
 and ownership rules much clearer than implementing isolated pages would have.
 The most valuable design choice was using a consistent lock order for bookings
 and games: it let organizer actions coexist safely with administrator approval.

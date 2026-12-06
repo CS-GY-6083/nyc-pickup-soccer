@@ -30,7 +30,7 @@ Each member owns full vertical slices (SQL, API route and React page), so everyo
 | P5 | Logout, then goodbye page | Logout | Done |
 | P6–7 | Field finder / map: every field with its upcoming and open game counts; filters (boroughs, surface, format, level, dates, open spots); "near me" distance and radius (haversine in SQL); sorting. Field page: hours, closures, upcoming games | Extra (not in the spec) | Done |
 
-### Player (Devansh; U5-U6 final integration: Jason)
+### Player (Devansh; U5–U6 final integration: Jason)
 | # | Use case | Course equivalent | Status |
 |---|---|---|---|
 | U1 | My games: upcoming by default; past games; filter by dates / borough / field | View my flights | Done |
@@ -66,7 +66,7 @@ Each member owns full vertical slices (SQL, API route and React page), so everyo
   - Organizer queries always filter `g.organizer_id = req.user.id`; another organizer's game id gives 404.
   - Player actions only touch `user_id = req.user.id`.
   - Organizers can use all four player pages, since they also play.
-- **Tests:** `npm test` in `server/` (226 tests: login, sessions, role guards, search, status, the field finder and field page, the admin use cases A1-A5, the player use cases U1-U6, the organizer use cases O1-O6, the database roles, delayed status, report ranges, errors, cross-site checks and health, the NYC Open Data field import, the rating rule and the date shift). The cross-platform launcher rebuilds only `nyc_fields_test`, so it works in VS Code PowerShell without touching development data. Each owner adds tests for the happy path, bad input, the wrong role, and someone else's data. Run `npm test` before every push.
+- **Tests:** `npm test` in `server/` (226 tests: login, sessions, role guards, search, status, the field finder and field page, the admin use cases A1–A5, the player use cases U1–U6, the organizer use cases O1–O6, the database roles, delayed status, report ranges, errors, cross-site checks and health, the NYC Open Data field import, the rating rule and the date shift). The cross-platform launcher rebuilds only `nyc_fields_test`, so it works in VS Code PowerShell without touching development data. Each owner adds tests for the happy path, bad input, the wrong role, and someone else's data. Run `npm test` before every push.
 - Docs: each owner writes their own section of `USE_CASES.md`.
 
 ## Hosting (Vercel + Neon)
