@@ -1,6 +1,6 @@
 # Evaluation
 
-**Draft (Nov 25).** The spec asks for "an evaluation at the end" without a format. This is a starting point; each of us should add to it, and we should check with the professor what is expected.
+**Reviewed Dec 4.** The spec asks for "an evaluation at the end" without a format. This version evaluates the finished implementation; each team member should confirm the shared conclusions before the hand-in.
 
 ## What we built
 
@@ -24,7 +24,7 @@ It uses React, Express and PostgreSQL (17 on our laptops, 18 on the live databas
   - Organizer and admin transactions lock the booking first, then the game, then the sign-ups, in the same order everywhere, so they can't deadlock each other.
 - **Least privilege.**
   - The live site connects as a login that can read, add rows and change only the status columns the use cases need. It can't delete game data or change anyone's role.
-  - The 225 server tests run with exactly those permissions, so a missing permission fails a test before it reaches the live site.
+  - The 226 server tests run with exactly those permissions, so a missing permission fails a test before it reaches the live site.
 - **The spec's security requirements:**
   - prepared statements everywhere;
   - roles checked on the server on every request;
@@ -46,7 +46,22 @@ It uses React, Express and PostgreSQL (17 on our laptops, 18 on the live databas
 - Demo accounts with published passwords exist on the live site, so that the professor can log in. A real launch would remove them.
 - Lists stop at 200 rows; there is no paging yet.
 - `db/reset.sh` rebuilds the database from scratch. Live schema changes go through hand-written migration files (`db/migrations/`).
-- The client has no automated tests; the 225 tests cover the server and the database.
+- The client has no automated tests; the 226 tests cover the server and the database.
+
+## Jason's reflection
+
+Building O1-O6 as complete database-to-UI slices made the transaction boundaries
+and ownership rules much clearer than implementing isolated pages would have.
+The most valuable design choice was using a consistent lock order for bookings
+and games: it let organizer actions coexist safely with administrator approval.
+
+The final U5, U6 and A5 integration also showed how easily date boundaries and
+the definition of a "played" game can drift between reports. Shared range and
+state helpers, followed by database-backed tests, were more reliable than fixing
+each page independently. If repeating the project, I would split the organizer
+work into smaller pull requests, complete ratings and activity earlier, and add
+client tests alongside the server tests instead of leaving browser verification
+until the demo phase.
 
 ## Future work
 
@@ -66,13 +81,10 @@ It uses React, Express and PostgreSQL (17 on our laptops, 18 on the live databas
   - rate limits on login;
   - a database function for the login check, so the app's login can't read password hashes.
 - **Features:**
-  - "popular booking times" (an hour-by-weekday heatmap, promised in our proposal);
   - players creating games;
   - a waitlist that fills a spot when someone leaves;
   - reminders and "game on" emails;
-  - calendar export;
   - weather on the game page;
   - recurring weekly games;
-  - a game page you can join from;
   - profiles and password change;
   - an admin audit log.

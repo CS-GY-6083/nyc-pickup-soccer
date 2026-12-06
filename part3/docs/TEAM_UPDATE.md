@@ -2,6 +2,19 @@
 
 Shared team status for Abhinav, Jason and Devansh.
 
+## Dec 4: Jason's final review
+
+- Checked O4-O6 and A5 against the merged SQL, API routes, React pages and tests.
+  No implementation mismatch was found.
+- Confirmed Jason's contribution section in `WHO_DID_WHAT.md`: O1-O6 plus
+  the final U5, U6 and A5 month/year integration.
+- Added the missing A5 active-player SQL to `USE_CASES.md` and corrected the
+  evaluation so already-shipped features are no longer listed as future work.
+- Added Jason's evaluation notes. The joint live-site run and full-team demo
+  rehearsal remain shared tasks.
+- Verification: all 226 current server/database tests pass, including O4-O6
+  and all eight A5 report tests; the production client build also passes.
+
 ## New on Dec 3, later (PRs #12–#15, merged and live)
 
 Polish for the demo, after a frontend and a backend audit. All merged, deployed and checked on the live site.
@@ -94,7 +107,7 @@ Hosted on Vercel with a Neon Postgres database. Demo logins from `db/seed.sql`:
 
 ## Done so far
 
-- **Base app:** Express API and React app, logins checked with md5 (as the spec says), sessions stored in Postgres, role checks on every request, shared game-list SQL, the date-shift script, and 225 server tests (run with the live site's limited database permissions).
+- **Base app:** Express API and React app, logins checked with md5 (as the spec says), sessions stored in Postgres, role checks on every request, shared game-list SQL, the date-shift script, and 226 server tests (run with the live site's limited database permissions).
 - **Database:** the `GameState` view for game states, and the `soccer_app` / `soccer_readonly` roles with a restricted login for the live site.
 - **Public pages (Abhinav):** search upcoming games (P1), game status by game number or by field and date (P2), register, log in, log out and the goodbye page (P3–P5).
 - **Field map and field pages (Abhinav):** every field with its game counts, filters, and a "near me" sort using distances computed in SQL, plus opening hours and closures.
