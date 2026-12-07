@@ -307,6 +307,7 @@ Run with `npm test` in `server/`. The tests use their own database (`nyc_fields_
 | `docs/TEAM_UPDATE.md` | The Nov 24, 2026 status update to the team (live site, merged work, what is left). |
 | `docs/SPEC_MAPPING.md` | How each airline use case maps to ours, the deviations and why, and how to translate airline test data. |
 | `docs/SCHEMA.md` | The relational schema in text form plus an ER diagram (Mermaid), including the Part 3 additions. |
+| `docs/relational-schema.png` | Full-resolution PNG export of the Part 3 relational schema for the hand-in. |
 | `docs/DEMO.md` | Step-by-step demo script: every use case with who to log in as, what to do and what to expect. |
 | `docs/WHO_DID_WHAT.md` | Who built which use cases and files, from the git and pull-request history. |
 | `docs/EVALUATION.md` | The evaluation: what went well, what was hard, known limitations and future work. |

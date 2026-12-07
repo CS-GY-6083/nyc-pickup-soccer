@@ -1,6 +1,6 @@
 # Database schema (Part 3)
 
-The tables from Part 2, plus what Part 3 added: the `GameRating` table and `PickupGame.delayed` / `delay_note`. The full definitions, with every constraint, are in [`db/schema.sql`](../db/schema.sql); the same tables are merged back into `part2/create_tables.sql`. GitHub draws the diagram below; for an image file, paste the `mermaid` block into https://mermaid.live and export a PNG.
+The tables from Part 2, plus what Part 3 added: the `GameRating` table and `PickupGame.delayed` / `delay_note`. The full definitions, with every constraint, are in [`db/schema.sql`](../db/schema.sql); the same tables are merged back into `part2/create_tables.sql`. A full-resolution hand-in export is available as [`relational-schema.png`](relational-schema.png); the Mermaid source below remains the editable version.
 
 Not shown: the `GameState` view (each game's state, worked out from `PickupGame` and `Reservation`), and the `session` table that stores logins.
 

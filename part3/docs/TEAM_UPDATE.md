@@ -126,7 +126,7 @@ All required use cases are done and live. What's left is the hand-in and the dem
 **Abhinav**
 - ~~Load the demo data on the live database~~: done Dec 3. Live now has 68 users, 322 games, 3,143 sign-ups and 882 ratings, with today's dates. Log in as Grace, Kwame or Maria to rehearse.
 - ~~Database backup~~: done Dec 3, `backup/nyc_fields-2026-12-03.sql` (PostgreSQL 18's client is installed; `db/backup.sh` now picks the `pg_dump` that matches the server, and leaves out Neon's own `neon_auth` schema). It restores with identical counts.
-- The ER diagram as an image: paste the Mermaid block from `docs/SCHEMA.md` into mermaid.live and export a PNG.
+- ~~The ER diagram as an image~~: done Dec 7, `docs/relational-schema.png`, exported from the Mermaid diagram in `docs/SCHEMA.md`.
 - Demo morning: `part3/db/reset-live.sh` (fresh dates; game 16 shows Delayed). It asks you to type `RESET` first.
 
 **Everyone**

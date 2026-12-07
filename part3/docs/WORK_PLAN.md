@@ -107,5 +107,5 @@ Each member owns full vertical slices (SQL, API route and React page), so everyo
 - [x] A table mapping each spec (airline) use case to our feature. The professor's demo test cases are written for airlines, and we are "responsible for translating" them. Done: `docs/SPEC_MAPPING.md`.
 - [ ] `docs/WHO_DID_WHAT.md` (draft done Nov 25; each member checks their section)
 - [ ] "An evaluation at the end" (listed with the deliverables; ask the professor what format is expected) Draft: `docs/EVALUATION.md`.
-- [x] Updated relational schema diagram including `GameRating` Done: `docs/SCHEMA.md` (Mermaid; export a PNG for the hand-in), and merged into `part2/create_tables.sql`.
+- [x] Updated relational schema diagram including `GameRating`: `docs/SCHEMA.md` (editable Mermaid) and `docs/relational-schema.png` (full-resolution hand-in export), with the table additions also merged into `part2/create_tables.sql`.
 - [ ] Demo: on a laptop. Run `db/reset.sh` that morning; it moves the sample dates forward so upcoming games are still upcoming. Each member should be able to explain their own code. Script: `docs/DEMO.md`.
