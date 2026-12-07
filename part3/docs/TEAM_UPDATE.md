@@ -131,7 +131,7 @@ All required use cases are done and live. What's left is the hand-in and the dem
 
 **Everyone**
 - The joint run on the live site: Jason creates a game, Abhinav approves it, Devansh joins it.
-- Agree on `WHO_DID_WHAT.md`. Jason confirmed his section and added his evaluation notes on Dec 4 (PR #20); Abhinav and Devansh still need to confirm theirs and add to `EVALUATION.md`. PR #9 moved U5, U6 and the A5 totals from Devansh's list to Jason's, so Devansh's section now has U1–U4 and the first A5 only.
+- ~~Finalize `WHO_DID_WHAT.md` and `EVALUATION.md`~~: done Dec 7. The final contribution split follows the merged pull-request history: Jason owns O1–O6 plus the final U5, U6 and A5 integration; Devansh owns U1–U4 and the initial A5 implementation; Abhinav owns the shared infrastructure, public/admin use cases, hosting and final polish.
 - Rehearse with `DEMO.md`, including "Extras worth showing". Each of us should be able to explain our own code, and someone needs to own explaining U5 and U6.
 
 ## Working on the code

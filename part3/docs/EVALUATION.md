@@ -1,6 +1,6 @@
 # Evaluation
 
-**Reviewed Dec 4.** The spec asks for "an evaluation at the end" without a format. This version evaluates the finished implementation; each team member should confirm the shared conclusions before the hand-in.
+**Finalized Dec 7.** The spec asks for "an evaluation at the end" without a format. This version evaluates the finished implementation and records lessons from each member's completed scope.
 
 ## What we built
 
@@ -62,6 +62,31 @@ each page independently. If repeating the project, I would split the organizer
 work into smaller pull requests, complete ratings and activity earlier, and add
 client tests alongside the server tests instead of leaving browser verification
 until the demo phase.
+
+## Abhinav's implementation reflection
+
+Abhinav's work on the database foundation, authentication, public and admin
+flows, deployment and final polish showed the value of putting shared rules in
+one place. Database constraints, the `GameState` view, server-side role checks
+and the restricted production login made the later player and organizer use
+cases safer to add because they inherited the same guarantees. The live-data
+reset, backup and demo-data work also made operational preparation part of the
+system rather than a last-minute manual process. If repeating the project, the
+team would introduce continuous integration and smaller reviewable pull
+requests earlier, and would keep demo and production data more clearly
+separated from the start.
+
+## Devansh's implementation reflection
+
+Devansh's player flows and initial admin reports highlighted two database
+lessons: concurrent writes need explicit locking, and reports need one precise
+definition of their date range and included records. Locking the game before a
+join prevents two players from taking the last spot, while shared report helpers
+keep monthly rows consistent with their totals. The later integration work also
+showed why player activity, ratings and administrative summaries should share
+the same definition of a played game. If repeating the project, the team would
+finish those reporting definitions earlier and add browser-level tests for the
+player and reporting interfaces alongside the database-backed API tests.
 
 ## Future work
 

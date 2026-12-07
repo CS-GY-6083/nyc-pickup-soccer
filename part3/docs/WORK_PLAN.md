@@ -99,13 +99,13 @@ Each member owns full vertical slices (SQL, API route and React page), so everyo
 | **Dec 8** | **Final deadline** |
 
 ## Final hand-in checklist
-- [ ] Work plan: this file. The spec asks teams to submit one "indicating who will do what".
-- [ ] Source code (client + server + db scripts + tests)
+- [x] Work plan: this file. The spec asks teams to submit one "indicating who will do what".
+- [x] Source code (client + server + db scripts + tests), ready for the final archive.
 - [x] Database backup "including table structures and inserted data": `part3/backup/nyc_fields-2026-12-03.sql`, taken from the live database with `db/backup.sh` (PostgreSQL 18's `pg_dump`). Restored into an empty PostgreSQL 17 database: identical row counts, 47 constraints, the `GameState` view and the rating trigger. Re-run `db/backup.sh` before the hand-in if the live data changes.
 - [x] `docs/FILES.md`: every file and what it does (updated after U5/U6 on Nov 25)
 - [x] `docs/USE_CASES.md`: every use case and the queries it runs, with a short explanation
 - [x] A table mapping each spec (airline) use case to our feature. The professor's demo test cases are written for airlines, and we are "responsible for translating" them. Done: `docs/SPEC_MAPPING.md`.
-- [ ] `docs/WHO_DID_WHAT.md` (draft done Nov 25; each member checks their section)
-- [ ] "An evaluation at the end" (listed with the deliverables; ask the professor what format is expected) Draft: `docs/EVALUATION.md`.
+- [x] `docs/WHO_DID_WHAT.md`, finalized against the merged pull-request history on Dec 7.
+- [x] "An evaluation at the end": `docs/EVALUATION.md`, finalized Dec 7 with lessons from each member's completed scope.
 - [x] Updated relational schema diagram including `GameRating`: `docs/SCHEMA.md` (editable Mermaid) and `docs/relational-schema.png` (full-resolution hand-in export), with the table additions also merged into `part2/create_tables.sql`.
 - [ ] Demo: on a laptop. Run `db/reset.sh` that morning; it moves the sample dates forward so upcoming games are still upcoming. Each member should be able to explain their own code. Script: `docs/DEMO.md`.
