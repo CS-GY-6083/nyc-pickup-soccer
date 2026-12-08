@@ -60,7 +60,7 @@ Pull requests are squash-merged, so each one shows up as a single commit on `mai
   - the soccer-ball logo and favicon, and fixes from a review of PRs #12–#17;
   - the live database reset with the demo data;
   - the hand-in backup (`backup/nyc_fields-2026-12-03.sql`, restore-checked) and the one-command demo-morning reset (`db/reset-live.sh`).
-- **Docs:** `README.md`, `WORK_PLAN.md`, `TEAM_UPDATE.md`, `SPEC_MAPPING.md`, `SCHEMA.md`, `DEMO.md`, `EVALUATION.md` (draft), and the public, admin and shared sections of `USE_CASES.md`.
+- **Docs:** `README.md`, `WORK_PLAN.md`, `TEAM_UPDATE.md`, `SPEC_MAPPING.md`, `SCHEMA.md`, `DEMO.md`, `EVALUATION.md`, and the public, admin and shared sections of `USE_CASES.md`.
 
 ## Jason
 
